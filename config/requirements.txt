@@ -3,4 +3,3 @@ uvicorn
 pandas
 numpy
 tensorboard
-psycopg2[binary]
