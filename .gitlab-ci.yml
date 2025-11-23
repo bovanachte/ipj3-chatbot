@@ -22,7 +22,7 @@ test-job:
     - ls -la tests/
     - pip install -r config/requirements.txt
     - export PYTHONPATH=$PYTHONPATH:.
-    - #pytest tests/
+   # - pytest tests/
     - echo "Nog geen tests aanwezig voor Chatbot"
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
