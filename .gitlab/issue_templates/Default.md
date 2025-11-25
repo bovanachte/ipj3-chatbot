@@ -11,10 +11,14 @@
 ## API-Contract
 * Endpoint: POST /api
 * Authenticatie vereist?
+* Request
+```
 
+```
 * Success Response (JSON):
+```
 
-
+```
 ---
 
 ## Taken
