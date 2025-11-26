@@ -1,7 +1,7 @@
 import requests
 
 url = "http://localhost:8001/bot/chat"
-data = {"question": "What are the rules of Connect 4?"}
+data = {"question": "What are the rules?"}
 
 response = requests.post(url, json=data)
 print(response.status_code)

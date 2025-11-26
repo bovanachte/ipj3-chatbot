@@ -1,13 +1,20 @@
 from app.repositories.rules_repository import RulesRepository
+from app.services.game_detector import GameDetector
 from app.utils.llm import generate_llm_answer
 
 class ChatService:
 
     def __init__(self):
         self.repo = RulesRepository()
+        self.detector = GameDetector()
 
     def ask(self, question: str) -> str:
-        context = self.repo.query_similar_rules(question)
+        game_name = self.detector.detect_game(question)
+
+        if game_name == "no_game_found":
+            context = "There was no Specific game asked, ask the user to specify what game they meant"
+        else:
+            context = self.repo.query_similar_rules(question, game_name)
 
         prompt = f"""
         You are a board game rules assistant.

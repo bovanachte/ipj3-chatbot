@@ -5,7 +5,7 @@ DB = "postgresql://user:password@localhost:5434/chatbot"
 
 class RulesRepository:
 
-    def query_similar_rules(self, question: str) -> str:
+    def query_similar_rules(self, question: str, game_name: str) -> str:
         conn = psycopg2.connect(DB)
         cur = conn.cursor()
 
@@ -14,12 +14,13 @@ class RulesRepository:
         cur.execute("""
             SELECT content
             FROM game_rules
-            WHERE game_name = 'connect4'
+            WHERE game_name = %s
             ORDER BY embedding <=> %s::vector
             LIMIT 5;
-        """, (q_embed,))
+        """, (game_name, q_embed))
 
         chunks = [row[0] for row in cur.fetchall()]
+
         cur.close()
         conn.close()
 
