@@ -22,8 +22,17 @@ test-job:
     - ls -la tests/
     - pip install -r config/requirements.txt
     - export PYTHONPATH=$PYTHONPATH:.
-   # - pytest tests/
+   # - pytest tests/    #Deze terug aanvinken als we daadwerkelijk testen hebben, zodat het lukt
     - echo "Nog geen tests aanwezig voor Chatbot"
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    expire_in: 1 week
+    when: always
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+      junit: report.xml
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_DEFAULT_BRANCH == $CI_COMMIT_BRANCH

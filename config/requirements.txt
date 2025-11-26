@@ -5,3 +5,4 @@ numpy
 tensorboard
 pytest
 httpx
+pytest-cov
