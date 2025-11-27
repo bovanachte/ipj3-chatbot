@@ -6,3 +6,7 @@ tensorboard
 psycopg2[binary]
 requests
 rapidfuzz
+pytest
+httpx
+pytest-cov
+
