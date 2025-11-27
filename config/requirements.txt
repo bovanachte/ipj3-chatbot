@@ -3,7 +3,7 @@ uvicorn
 pandas
 numpy
 tensorboard
-psycopg2[binary]
+psycopg2-binary
 requests
 rapidfuzz
 pytest
