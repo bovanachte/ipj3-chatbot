@@ -1,0 +1,61 @@
+Tic-Tac-Toe Rules
+
+Objective:
+The objective of Tic-Tac-Toe is for a player to be the first to form a straight line of three of their marks on a 3×3 grid. The line may be horizontal, vertical, or diagonal.
+
+Game Setup:
+
+The game uses a 3×3 grid.
+
+There are two players: Player X and Player O.
+
+Player X always goes first.
+
+Gameplay:
+
+Players alternate turns, placing their mark (X or O) into any empty cell.
+
+A move is only valid if the chosen cell is empty.
+
+Once placed, marks cannot be moved or changed.
+
+The game continues until a player wins or all cells are filled.
+
+Winning Conditions:
+A player wins by forming a line of three matching marks in any of the following ways:
+
+Horizontal:
+
+Row 1: cells (1,1), (1,2), (1,3)
+
+Row 2: cells (2,1), (2,2), (2,3)
+
+Row 3: cells (3,1), (3,2), (3,3)
+
+Vertical:
+
+Column 1: cells (1,1), (2,1), (3,1)
+
+Column 2: cells (1,2), (2,2), (3,2)
+
+Column 3: cells (1,3), (2,3), (3,3)
+
+Diagonal:
+
+Main diagonal: cells (1,1), (2,2), (3,3)
+
+Anti-diagonal: cells (1,3), (2,2), (3,1)
+
+Draw Condition:
+The game ends in a draw if all nine cells are filled and no player has completed a winning line.
+
+Illegal Moves:
+
+Playing on a non-empty cell
+
+Playing out of turn
+
+Placing a mark outside the 3×3 grid
+
+End of Game:
+The game ends immediately when a winning line is completed or all spaces are filled resulting in a draw.
