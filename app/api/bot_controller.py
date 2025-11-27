@@ -1,7 +1,8 @@
 from fastapi import APIRouter
-from app.domain.models import ChatRequest, ChatResponse
-from app.services.chat_service import ChatService
-from app.services.ingestion_service import IngestionService
+from app.api.dto.chat_request import ChatRequest
+from app.api.dto.chat_response import ChatResponse
+from app.application.chat_service import ChatService
+from app.application.ingestion_service import IngestionService
 
 router = APIRouter(prefix="/bot")
 chat_service = ChatService()

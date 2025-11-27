@@ -1,6 +1,6 @@
 import os
 from app.utils.embeddings import embed
-from app.repositories.rules_repository import RulesRepository
+from app.infrastructure.rules_repository import RulesRepository
 
 class IngestionService:
     def __init__(self):
