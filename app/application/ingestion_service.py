@@ -6,20 +6,19 @@ class IngestionService:
     def __init__(self):
         self.repo = RulesRepository()
 
-    def chunk_text(self, text: str, size=500):
-        paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    def chunk_text(self, text: str, size=500, overlap=50):
+        text = text.strip()
         chunks = []
-        current = ""
+        start = 0
+        text_length = len(text)
 
-        for p in paragraphs:
-            if len(current) + len(p) < size:
-                current += p + "\n\n"
-            else:
-                chunks.append(current.strip())
-                current = p + "\n\n"
+        while start < text_length:
+            end = start + size
+            chunk = text[start:end]
 
-        if current.strip():
-            chunks.append(current.strip())
+            chunks.append(chunk.strip())
+
+            start = end - overlap if end - overlap > start else end
 
         return chunks
 
