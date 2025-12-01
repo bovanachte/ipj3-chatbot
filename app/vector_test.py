@@ -1,6 +1,6 @@
 import requests
 
-url = "http://localhost:8001/bot/chat"
+url = "http://localhost:8001/api/chat"
 data = {"question": "What are the rules of chess?"}
 
 response = requests.post(url, json=data)

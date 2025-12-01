@@ -1,11 +1,11 @@
-from app.domain.repositories import IRulesRepository
+from app.infrastructure.rules_repository import RulesRepository
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
 
 class ChatService:
 
-    def __init__(self, rules_repo: IRulesRepository):
-        self.repo = rules_repo
+    def __init__(self):
+        self.repo = RulesRepository()
         self.detector = GameDetector()
 
     def ask(self, question: str) -> str:

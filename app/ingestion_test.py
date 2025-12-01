@@ -1,6 +1,6 @@
 import requests
 
-url = "http://localhost:8001/bot/ingest"
+url = "http://localhost:8001/api/ingest/rules"
 
 file_path = "../rules/rules_chess.txt"
 

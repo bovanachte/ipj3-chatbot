@@ -1,10 +1,9 @@
-from app.domain.repositories import IRulesRepository
 from app.infrastructure.utils.embeddings import embed
 from app.infrastructure.rules_repository import RulesRepository
 
 class IngestionService:
-    def __init__(self, rules_repository: IRulesRepository):
-        self.repo = rules_repository
+    def __init__(self):
+        self.repo = RulesRepository()
 
     def chunk_text(self, text: str, size=500, overlap=50):
         text = text.strip()
