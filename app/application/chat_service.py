@@ -1,6 +1,6 @@
 from app.infrastructure.rules_repository import RulesRepository
-from app.application.game_detector import GameDetector
-from app.utils.llm import generate_llm_answer
+from app.domain.domain_service.game_detector import GameDetector
+from app.infrastructure.utils.llm import generate_llm_answer
 
 class ChatService:
 
