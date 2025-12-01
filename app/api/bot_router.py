@@ -1,10 +1,10 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
-from app.api.dto.chat_request import ChatRequest
-from app.api.dto.chat_response import ChatResponse
+from app.api.model.chat_request import ChatRequest
+from app.api.model.chat_response import ChatResponse
 from app.application.chat_service import ChatService
 from app.application.ingestion_service import IngestionService
 
-router = APIRouter(prefix="/bot")
+router = APIRouter(prefix="/api")
 chat_service = ChatService()
 ingest_service = IngestionService()
 
@@ -23,7 +23,7 @@ async def ingest_rules(game_name: str):
     total = ingest_service.ingest_rules(game_name, path)
     return {"chunks_stored": total}
 
-@router.post("/ingest")
+@router.post("/ingest/rules")
 async def ingest_rules(game_name: str = Form(...), file: UploadFile = File(...)):
     try:
         content_bytes = await file.read()

@@ -1,9 +1,11 @@
 import psycopg2
-from app.utils.embeddings import embed
+
+from app.domain.repositories import IRulesRepository
+from app.infrastructure.utils.embeddings import embed
 
 DB = "postgresql://user:password@localhost:5434/chatbot"
 
-class RulesRepository:
+class RulesRepository(IRulesRepository):
 
     def query_similar_rules(self, question: str, game_name: str) -> str:
         conn = psycopg2.connect(DB)
