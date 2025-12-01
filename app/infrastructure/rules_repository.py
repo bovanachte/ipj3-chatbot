@@ -1,5 +1,5 @@
 import psycopg2
-from app.utils.embeddings import embed
+from app.infrastructure.utils.embeddings import embed
 
 DB = "postgresql://user:password@localhost:5434/chatbot"
 

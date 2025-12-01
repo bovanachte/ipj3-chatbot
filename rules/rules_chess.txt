@@ -1,0 +1,26 @@
+CHESS — BASIC RULES
+
+Objective:
+The goal of chess is to checkmate your opponent's king. Checkmate occurs when the king is in check and cannot escape.
+
+Board Setup:
+The board has 64 squares arranged in an 8x8 grid. Each player starts with 16 pieces: 1 king, 1 queen, 2 rooks, 2 knights, 2 bishops, and 8 pawns.
+
+Piece Movement:
+King: Moves one square in any direction.
+Queen: Moves any number of squares in any direction.
+Rook: Moves horizontally or vertically across any number of squares.
+Bishop: Moves diagonally across any number of squares.
+Knight: Moves in an L-shape (two squares in one direction, then one perpendicular).
+Pawn: Moves forward one square; may move two squares on its first move; captures diagonally.
+
+Special Moves:
+Castling: A move where the king and rook move simultaneously. Conditions: neither piece has moved, no pieces between them, king not in check.
+En Passant: A pawn capturing move that can occur when an opposing pawn moves two squares forward from its starting position.
+Promotion: When a pawn reaches the opposite end of the board, it must be promoted to a queen, rook, bishop, or knight.
+
+Game End:
+Check: The king is under threat of capture.
+Checkmate: The king is in check with no legal escape.
+Stalemate: A draw where the player is not in check but has no legal moves.
+Draw: Can also occur by insufficient material, threefold repetition, or 50-move rule.

@@ -6,7 +6,8 @@ class GameDetector:
 
         GAME_ALIASES = {
             "tictactoe": ["tic tac toe", "tic_tac_toe", "noughts and crosses"],
-            "connect4": ["connect 4", "connect four", "four in a row"]
+            "connect4": ["connect 4", "connect four", "four in a row"],
+            "chess": ["Chess"]
         }
 
         best_match = None
