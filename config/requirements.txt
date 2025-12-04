@@ -9,4 +9,4 @@ rapidfuzz
 pytest
 httpx
 pytest-cov
-
+python-multipart
