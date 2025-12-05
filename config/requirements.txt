@@ -3,10 +3,11 @@ uvicorn
 pandas
 numpy
 tensorboard
-psycopg2-binary
 requests
 rapidfuzz
 pytest
 httpx
 pytest-cov
 python-multipart
+pgvector
+sqlalchemy
