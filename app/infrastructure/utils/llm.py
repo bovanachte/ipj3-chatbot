@@ -2,7 +2,7 @@ import subprocess
 
 def generate_llm_answer(prompt: str):
     result = subprocess.run(
-        ["ollama", "run", "gemma"],
+        ["ollama", "run", "gemma3:1b"],
         input=prompt.encode(),
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE

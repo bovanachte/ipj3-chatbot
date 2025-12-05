@@ -9,10 +9,11 @@ class ChatService:
         self.detector = GameDetector()
 
     def ask(self, question: str) -> str:
-        game_name = self.detector.detect_game(question)
+        games = self.repo.get_all_games()
+        game_name = self.detector.detect_game(question, games)
 
         if game_name == "no_game_found":
-            context = "There was no Specific game asked, ask the user to specify what game they meant"
+            context = "There was no Specific game asked, only reply with this 'I can't tell from your question what game you meant, could you specify?'"
         else:
             context = self.repo.query_similar_rules(question, game_name)
 
@@ -25,5 +26,7 @@ class ChatService:
 
         Answer ONLY using the provided rules.
         """
+
+        print(prompt)
 
         return generate_llm_answer(prompt)
