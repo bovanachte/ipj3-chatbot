@@ -5,7 +5,7 @@ class IngestionService:
     def __init__(self):
         self.repo = RulesRepository()
 
-    def chunk_text(self, text: str, size=500, overlap=50):
+    def chunk_text(self, text: str, size=50, overlap=50):
         text = text.strip()
         chunks = []
         start = 0
