@@ -1,0 +1,16 @@
+from sqlalchemy import Column, Integer, String, Text, Index
+from pgvector.sqlalchemy import Vector
+from app.infrastructure.postgres.database import Base
+
+class GameRuleModel(Base):
+    __tablename__ = "game_rules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    game_name = Column(String, index=True, nullable=False)
+    chunk_index = Column(Integer, nullable=False)
+    content = Column(Text, nullable=False)
+    embedding = Column(Vector(1024), nullable=False)
+
+    __table_args__ = (
+        Index("ix_game_rules_game_chunk", "game_name", "chunk_index", unique=False),
+    )

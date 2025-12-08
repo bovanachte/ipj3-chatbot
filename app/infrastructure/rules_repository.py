@@ -1,58 +1,40 @@
-import psycopg2
+from sqlalchemy import select, distinct
+from sqlalchemy.orm import Session
+
+from app.domain.repositories import IRulesRepository
+from app.infrastructure.postgres.models import GameRuleModel
 from app.infrastructure.utils.embeddings import embed
 
-DB = "postgresql://user:password@localhost:5434/chatbot"
+class RulesRepository(IRulesRepository):
 
-class RulesRepository:
+    def __init__(self, db: Session):
+        self.db = db
 
     def query_similar_rules(self, question: str, game_name: str) -> str:
-        conn = psycopg2.connect(DB)
-        cur = conn.cursor()
-
         q_embed = embed(question)
 
-        cur.execute("""
-            SELECT content
-            FROM game_rules
-            WHERE game_name = %s
-            ORDER BY embedding <=> %s::vector;
-        """, (game_name, q_embed))
+        stmt = (
+            select(GameRuleModel.content)
+            .where(GameRuleModel.game_name == game_name)
+            .order_by(GameRuleModel.embedding.op("<=>")(q_embed))
+        )
 
-        chunks = [row[0] for row in cur.fetchall()]
-
-        cur.close()
-        conn.close()
-
-        return "\n\n".join(chunks)
+        results = self.db.execute(stmt).scalars().all()
+        return "\n\n".join(results)
 
     def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
-        conn = psycopg2.connect(DB)
-        cur = conn.cursor()
-
-        cur.execute("""
-            INSERT INTO game_rules (game_name, chunk_index, content, embedding)
-            VALUES (%s, %s, %s, %s)
-        """, (game_name, index, text, embedding))
-
-        conn.commit()
-        cur.close()
-        conn.close()
+        obj = GameRuleModel(
+            game_name=game_name,
+            chunk_index=index,
+            content=text,
+            embedding=embedding
+        )
+        self.db.add(obj)
+        self.db.commit()
 
     def get_all_games(self) -> list[str]:
-        conn = psycopg2.connect(DB)
-        cur = conn.cursor()
-
-        cur.execute("""
-                    SELECT game_name
-                    FROM game_rules
-                    """)
-
-        rows = cur.fetchall()
-        game_names = [r[0] for r in rows]
-
-        cur.close()
-        conn.close()
-
-        return game_names
+        stmt = select(distinct(GameRuleModel.game_name))
+        results = self.db.execute(stmt).scalars().all()
+        return results
 
 
