@@ -10,7 +10,7 @@ class RulesRepository(IRulesRepository):
     def __init__(self, db: Session):
         self.db = db
 
-    def query_similar_rules(self, question: str, game_name: str, top_k: int = 5) -> str:
+    def query_similar_rules(self, question: str, game_name: str, top_k: int = 3) -> str:
         q_embed = embed(question)
 
         stmt = (
@@ -21,6 +21,13 @@ class RulesRepository(IRulesRepository):
         )
 
         results = self.db.execute(stmt).scalars().all()
+
+        print(f"DEBUG: Retrieved {len(results)} chunks for '{question}'")
+        for i, content in enumerate(results):
+            print(f"Chunk {i}:")
+            print(f"Preview: {content[:100]}...")
+            print("-" * 50)
+
         return "\n\n".join(results)
 
     def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
