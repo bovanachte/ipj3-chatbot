@@ -1,7 +1,7 @@
 import requests
 
 url = "http://localhost:8001/api/chat"
-data = {"question": "how exactly do you win in tictactoe?"}
+data = {"question": "In advanced_chess what is the main goal of the middlegame?"}
 
 response = requests.post(url, json=data)
 print(response.status_code)

@@ -10,13 +10,14 @@ class RulesRepository(IRulesRepository):
     def __init__(self, db: Session):
         self.db = db
 
-    def query_similar_rules(self, question: str, game_name: str) -> str:
+    def query_similar_rules(self, question: str, game_name: str, top_k: int = 5) -> str:
         q_embed = embed(question)
 
         stmt = (
             select(GameRuleModel.content)
             .where(GameRuleModel.game_name == game_name)
             .order_by(GameRuleModel.embedding.op("<=>")(q_embed))
+            .limit(top_k)
         )
 
         results = self.db.execute(stmt).scalars().all()
