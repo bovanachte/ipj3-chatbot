@@ -20,13 +20,6 @@ async def chat(
     except Exception as e:
         return ChatResponse(error=str(e))
 
-
-#@router.post("/ingest/{game_name}")
-#async def ingest_rules(game_name: str):
-#    path = f"./rules/{game_name}.txt"
-#    total = ingest_service.ingest_rules(game_name, path)
-#    return {"chunks_stored": total}
-
 @router.post("/ingest/rules")
 async def ingest_rules(
     game_name: str = Form(...),
