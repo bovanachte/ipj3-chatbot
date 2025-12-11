@@ -1,4 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
+from PyPDF2 import PdfReader
+from io import BytesIO
 
 from app.api.model.chat_request import ChatRequest
 from app.api.model.chat_response import ChatResponse
@@ -27,8 +29,14 @@ async def ingest_rules(
     ingest_service: IngestionService = Depends(get_ingestion_service),
 ):
     try:
-        content_bytes = await file.read()
-        text = content_bytes.decode("utf-8").strip()
+        if file.filename.endswith(".txt"):
+            content_bytes = await file.read()
+            text = content_bytes.decode("utf-8").strip()
+        elif file.filename.endswith(".pdf"):
+            reader = PdfReader(file.file)
+            text = "\n".join(page.extract_text() for page in reader.pages if page.extract_text())
+        else:
+            raise HTTPException(status_code=400, detail="Unsupported file type. Only .txt and .pdf are allowed.")
 
         if not text:
             raise HTTPException(status_code=400, detail="Uploaded file is empty")

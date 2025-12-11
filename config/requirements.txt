@@ -12,6 +12,7 @@ pytest
 pytest-cov
 httpx
 python-multipart
+PyPDF2==3.0.1
 
 pgvector
 sqlalchemy
