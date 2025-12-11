@@ -21,8 +21,6 @@ test-job:
     - pwd
     - ls -la tests/
     - pip install -r config/requirements.txt
-    - pip install pipdeptree
-    - pipdeptree
     - export PYTHONPATH=$PYTHONPATH:.
     - pytest tests/    #Deze terug aanvinken als we daadwerkelijk testen hebben, zodat het lukt
     - echo "Nog geen tests aanwezig voor Chatbot"
