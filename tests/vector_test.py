@@ -1,7 +1,7 @@
 # import requests
 #
 # url = "http://localhost:8001/api/chat"
-# data = {"question": "How does check relate to checkmate and stalemate in advanced chess?"}
+# data = {"question": "Hoe ziet een spelbeurt eruit in Blokus?"}
 #
 # response = requests.post(url, json=data)
 # print(response.status_code)

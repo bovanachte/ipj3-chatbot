@@ -2,14 +2,14 @@
 #
 # url = "http://localhost:8001/api/ingest/rules"
 #
-# file_path = "../rules/tictactoe.txt"
+# file_path = "../rules/Blokus - spelregels (1).pdf"
 #
 # with open(file_path, "rb") as f:
 #     files = {
 #         "file": (file_path, f, "text/plain")
 #     }
 #     data = {
-#         "game_name": "tictactoe"
+#         "game_name": "Blokus"
 #     }
 #
 #     response = requests.post(url, data=data, files=files)
