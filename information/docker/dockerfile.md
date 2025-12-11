@@ -128,5 +128,5 @@ http://localhost:8000
 ---
 
 **Auteur:**  
-IntegratieProject_J3 Development Team  
+IntegratieProject_J3 AI Team 2  
 © 2025 — Alle rechten voorbehouden
