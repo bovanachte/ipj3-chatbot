@@ -1,6 +1,5 @@
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from PyPDF2 import PdfReader
-from io import BytesIO
 
 from app.api.model.chat_request import ChatRequest
 from app.api.model.chat_response import ChatResponse
