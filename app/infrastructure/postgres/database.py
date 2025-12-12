@@ -4,7 +4,7 @@ from sqlalchemy.orm import sessionmaker, declarative_base
 
 DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql://user:password@localhost:5434/chatbot"
+    "postgresql://user:password@localhost:5434/postgres"
 )
 
 engine = create_engine(DATABASE_URL, future=True)
