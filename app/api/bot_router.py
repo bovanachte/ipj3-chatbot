@@ -24,8 +24,10 @@ async def chat(
 @router.post("/ingest/rules")
 async def ingest_rules(
     game_name: str = Form(...),
+    team_id: str = Form("0"),
     file: UploadFile = File(...),
     ingest_service: IngestionService = Depends(get_ingestion_service),
+
 ):
     try:
         if file.filename.endswith(".txt"):
@@ -40,9 +42,17 @@ async def ingest_rules(
         if not text:
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-        total_chunks = ingest_service.ingest_rules_from_text(game_name, text)
+        total_chunks = ingest_service.ingest_rules_from_text(game_name, text, team_id)
 
         return {"game_name": game_name, "chunks_stored": total_chunks}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")
+
+
+@router.post("/ingest/sitemap")
+async def ingest_sitemap():
+    try:
+
+
+

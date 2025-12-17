@@ -10,6 +10,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 from app.domain.repositories import IRulesRepository
 from app.infrastructure.utils.embeddings import embed
+from app.infrastructure.utils.scraper import Scraper
 
 _SPACY_MODEL: Optional[Language] = None
 
@@ -20,9 +21,40 @@ def _get_spacy_model(name: str = "en_core_web_md") -> Language:
     return _SPACY_MODEL
 
 class IngestionService:
-    def __init__(self, repo: IRulesRepository, spacy_model: str = "en_core_web_md"):
+    def __init__(self, repo: IRulesRepository, scraper: Scraper, spacy_model: str = "en_core_web_md"): #ToDo: Interface maken van scraper?
         self.repo = repo
         self.nlp = _get_spacy_model(spacy_model)
+        self.scraper = Scraper()
+
+    def ingest_sitemap_data(self, source: str, is_url:bool, team_id: str):
+        nav_items = self.scraper.fetch_and_parse(source, is_url)
+
+        game_name = "PLATFORM_HELPDESK"
+        count = 0
+
+        for i, item in enumerate(nav_items):
+            auth_text = "Login required" if item.requires_auth else "Publicly accessible"
+
+            rag_text = (
+                f"Page Title: {item.title}\n"
+                f"Route: {item.route}\n"
+                f"Description: {item.description}\n"
+                f"Access: {auth_text}"
+            )
+
+            # 3. Embed en sla op
+            vector = embed(rag_text)
+
+            self.repo.save_rule_chunk(
+                team_id=team_id,
+                game_name=game_name,
+                index=i,
+                text=rag_text,
+                embedding=vector
+            )
+            count += 1
+
+        return count
 
     def semantic_chunk(
         self,
@@ -140,13 +172,13 @@ class IngestionService:
                 cleaned.append(s)
         return cleaned
 
-    def ingest_rules_from_text(self, game_name: str, text: str):
+    def ingest_rules_from_text(self, game_name: str, text: str, team_id: str):
         chunks = self.semantic_chunk(text)
         total = 0
         for i, chunk in enumerate(chunks):
             if not chunk.strip():
                 continue
             vector = embed(chunk)
-            self.repo.save_rule_chunk(game_name, i, chunk, vector)
+            self.repo.save_rule_chunk(game_name, i, chunk, vector, team_id)
             total += 1
         return total

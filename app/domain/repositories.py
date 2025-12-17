@@ -7,7 +7,7 @@ class IRulesRepository(ABC):
         pass
 
     @abstractmethod
-    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
+    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding, team_id:str):
         pass
 
     @abstractmethod
