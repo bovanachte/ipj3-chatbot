@@ -1,10 +1,13 @@
+
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from PyPDF2 import PdfReader
+from starlette import status
 
 from app.api.model.chat_request import ChatRequest
 from app.api.model.chat_response import ChatResponse
 
 from app.api.dependencies import get_chat_service, get_ingestion_service
+from app.api.model.sitemap_request import SitemapUrlRequest
 from app.application.chat_service import ChatService
 from app.application.ingestion_service import IngestionService
 
@@ -50,9 +53,21 @@ async def ingest_rules(
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")
 
 
-@router.post("/ingest/sitemap")
-async def ingest_sitemap():
+@router.post("/ingest/sitemap", status_code=status.HTTP_200_OK)
+async def ingest_sitemap(request: SitemapUrlRequest,
+    ingest_service: IngestionService = Depends(get_ingestion_service)
+                         ):
     try:
+        count = ingest_service.ingest_sitemap_data(request.url, request.is_url, request.team_id)
+        return {
+            "status": "success",
+            "message": f"Successfully ingested {count} navigation items into 'PLATFORM_HELPDESK'"
+        }
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 
 
 
