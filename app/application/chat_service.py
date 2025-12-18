@@ -31,17 +31,19 @@ class ChatService:
 
     def _handle_recommendation(self, player_id: str) -> str:
         recs = self.recommender.recommend(player_id)
-        if not recs:
-            return "Sorry, I couldn't find any recommendations for you at the moment."
 
-        context = "\n".join(f"- {r['game_name']}" for r in recs)
+        if not recs:
+            return "Sorry, I couldn't find any recommendations right now."
+
+        context = "\n".join(f"- {name}" for name in recs)
+
         prompt = f"""
     You are a game recommendation assistant.
 
-    The following recommendations were generated for the user:
+    The following games are recommended:
     {context}
 
-    Explain them clearly and concisely to the user.
+    Explain them clearly and concisely.
     """
         return generate_llm_answer(prompt)
 

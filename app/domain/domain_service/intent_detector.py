@@ -21,6 +21,7 @@ class IntentDetector:
     """
 
         result = generate_llm_answer(prompt)
+        print(json.loads(result))
 
         try:
             data = json.loads(result)

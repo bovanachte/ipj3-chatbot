@@ -7,6 +7,7 @@ from app.api.model.chat_response import ChatResponse
 from app.api.dependencies import get_chat_service, get_ingestion_service
 from app.application.chat_service import ChatService
 from app.application.ingestion_service import IngestionService
+import traceback
 
 router = APIRouter(prefix="/api")
 
@@ -19,6 +20,7 @@ async def chat(
         answer = chat_service.ask(request.question, request.player_id)
         return ChatResponse(answer=answer)
     except Exception as e:
+        traceback.print_exc()
         return ChatResponse(error=str(e))
 
 @router.post("/ingest/rules")

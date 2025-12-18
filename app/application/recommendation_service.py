@@ -8,11 +8,15 @@ class RecommendationService:
             "http://localhost:8002"
         ).rstrip("/")
 
-    def recommend(self, player_id: str) -> list[dict]:
+    def recommend(self, user_id: str) -> list[str]:
+        url = f"{self.base_url}/api/recommend/{user_id}"
+
         resp = requests.get(
-            f"{self.base_url}/recommend",
-            params={"player_id": player_id},
+            url,
             timeout=10,
         )
+
         resp.raise_for_status()
-        return resp.json().get("recommendations", [])
+
+        data = resp.json()
+        return data.get("recommendations", [])
