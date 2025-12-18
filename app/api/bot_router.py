@@ -19,7 +19,7 @@ async def chat(
         answer = chat_service.ask(request.question)
         return ChatResponse(answer=answer)
     except Exception as e:
-        return ChatResponse(error=str(e))
+        raise HTTPException(status_code=500, detail=str(e))
 
 @router.post("/ingest/rules")
 async def ingest_rules(
