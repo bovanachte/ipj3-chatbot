@@ -14,55 +14,51 @@ from app.infrastructure.utils.scraper import Scraper
 
 _SPACY_MODEL: Optional[Language] = None
 
+
 def _get_spacy_model(name: str = "en_core_web_md") -> Language:
     global _SPACY_MODEL
     if _SPACY_MODEL is None:
         _SPACY_MODEL = spacy.load(name, disable=["ner", "textcat"])
     return _SPACY_MODEL
 
+
 class IngestionService:
-    def __init__(self, repo: IRulesRepository, scraper: Scraper, spacy_model: str = "en_core_web_md"): #ToDo: Interface maken van scraper?
+    def __init__(self, repo: IRulesRepository, scraper: Scraper,
+                 spacy_model: str = "en_core_web_md"):  #ToDo: Interface maken van scraper?
         self.repo = repo
         self.nlp = _get_spacy_model(spacy_model)
         self.scraper = Scraper()
 
-    def ingest_sitemap_data(self, source: str, is_url:bool, team_id: str):
-        nav_items = self.scraper.fetch_and_parse(source, is_url)
-
-        game_name = "PLATFORM_HELPDESK"
-        count = 0
+    def ingest_sitemap_data(self, url: str, team_id: str):
+        nav_items = self.scraper.fetch_and_parse(url)
 
         for i, item in enumerate(nav_items):
             auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
             rag_text = (
-                f"Page Title: {item.title}\n"
-                f"Route: {item.route}\n"
+                f"Title: {item.title}\n"
+                f"Location: {item.location}\n"
                 f"Description: {item.description}\n"
-                f"Access: {auth_text}"
+                f"Access: {auth_text}\n"
             )
 
             # 3. Embed en sla op
             vector = embed(rag_text)
 
-            self.repo.save_rule_chunk(
+            self.repo.save_nav_chunk(
                 team_id=team_id,
-                game_name=game_name,
                 index=i,
                 text=rag_text,
                 embedding=vector
             )
-            count += 1
-
-        return count
 
     def semantic_chunk(
-        self,
-        text: str,
-        max_tokens: int = 180,
-        min_tokens: int = 40,
-        breakpoint_percentile_threshold: float = 0.95,
-        sentence_window: int = 2
+            self,
+            text: str,
+            max_tokens: int = 180,
+            min_tokens: int = 40,
+            breakpoint_percentile_threshold: float = 0.95,
+            sentence_window: int = 2
     ) -> List[str]:
         text = self._normalize(text)
         sentences = self._split_into_sentences(text)
@@ -75,7 +71,7 @@ class IngestionService:
         similarities = self._calculate_cosine_similarities(group_embeddings)
         if similarities:
             break_threshold = np.percentile(similarities, breakpoint_percentile_threshold * 100)
-            breakpoints = [i+1 for i, sim in enumerate(similarities) if sim < break_threshold]
+            breakpoints = [i + 1 for i, sim in enumerate(similarities) if sim < break_threshold]
         else:
             breakpoints = []
 
@@ -84,17 +80,16 @@ class IngestionService:
         final_chunks = self._refine_chunks_by_token_size(raw_chunks, max_tokens, min_tokens)
         return final_chunks
 
-    def ingest_rules_from_text(self, game_name: str, text: str, team_id: str):
+    def ingest_rules_from_text(self, game_name: str, text: str):
         chunks = self.semantic_chunk(text)
         total = 0
         for i, chunk in enumerate(chunks):
             if not chunk.strip():
                 continue
             vector = embed(chunk)
-            self.repo.save_rule_chunk(game_name, i, chunk, vector, team_id)
+            self.repo.save_rule_chunk(game_name, i, chunk, vector)
             total += 1
         return total
-
 
     def _split_into_sentences(self, text: str) -> List[str]:
         doc = self.nlp(text)
@@ -183,4 +178,3 @@ class IngestionService:
             if s and (not cleaned or s != cleaned[-1]):
                 cleaned.append(s)
         return cleaned
-

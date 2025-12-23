@@ -1,6 +1,7 @@
 
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from PyPDF2 import PdfReader
+from requests import Response
 from starlette import status
 
 from app.api.model.chat_request import ChatRequest
@@ -45,7 +46,7 @@ async def ingest_rules(
         if not text:
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-        total_chunks = ingest_service.ingest_rules_from_text(game_name, text, team_id)
+        total_chunks = ingest_service.ingest_rules_from_text(game_name, text)
 
         return {"game_name": game_name, "chunks_stored": total_chunks}
 
@@ -53,21 +54,13 @@ async def ingest_rules(
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")
 
 
-@router.post("/ingest/sitemap", status_code=status.HTTP_200_OK)
+@router.post("/ingest/sitemap", status_code=200)
 async def ingest_sitemap(request: SitemapUrlRequest,
     ingest_service: IngestionService = Depends(get_ingestion_service)
                          ):
     try:
-        count = ingest_service.ingest_sitemap_data(request.url, request.is_url, request.team_id)
-        return {
-            "status": "success",
-            "message": f"Successfully ingested {count} navigation items into 'PLATFORM_HELPDESK'"
-        }
+        ingest_service.ingest_sitemap_data(request.url, request.team_id)
+        return Response()
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-
-
-
-
-
