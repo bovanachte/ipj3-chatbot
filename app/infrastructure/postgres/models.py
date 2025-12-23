@@ -14,3 +14,13 @@ class GameRuleModel(Base):
     __table_args__ = (
         Index("ix_game_rules_game_chunk", "game_name", "chunk_index", unique=False),
     )
+
+class NavModel(Base):
+    __tablename__ = "site_navigation"
+
+    id = Column(Integer, primary_key=True, index=True)
+    team_id = Column(String, index=True, nullable=False)
+    chunk_index = Column(Integer, nullable=False)
+    content = Column(Text, nullable=False)
+    embedding = Column(Vector(1024), nullable=False)
+

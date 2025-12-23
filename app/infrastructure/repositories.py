@@ -1,9 +1,10 @@
 from sqlalchemy import select, distinct
 from sqlalchemy.orm import Session
 
-from app.domain.repositories import IRulesRepository
 from app.infrastructure.postgres.models import GameRuleModel
 from app.infrastructure.utils.embeddings import embed
+from domain.interfaces import IRulesRepository, INavRepository
+
 
 class RulesRepository(IRulesRepository):
 
@@ -46,3 +47,6 @@ class RulesRepository(IRulesRepository):
         return results
 
 
+
+class NavRepository(INavRepository):
+    def save_nav_chunk(self, team_id: str, index: int, text: str, embedding):

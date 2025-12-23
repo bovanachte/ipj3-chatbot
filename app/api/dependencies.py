@@ -2,7 +2,7 @@ from fastapi import Depends
 from sqlalchemy.orm import Session
 
 from app.infrastructure.postgres.database import get_db
-from app.infrastructure.rules_repository import RulesRepository
+from app.infrastructure.repositories import RulesRepository
 from app.application.chat_service import ChatService
 from app.domain.domain_service.game_detector import GameDetector
 from app.application.ingestion_service import IngestionService

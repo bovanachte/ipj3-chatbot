@@ -7,10 +7,8 @@ import spacy
 from spacy.language import Language
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
-from app.domain.repositories import IRulesRepository
 from app.infrastructure.utils.embeddings import embed
-from app.infrastructure.utils.scraper import Scraper
+from domain.interfaces import IScraper, INavRepository, IRulesRepository
 
 _SPACY_MODEL: Optional[Language] = None
 
@@ -23,11 +21,12 @@ def _get_spacy_model(name: str = "en_core_web_md") -> Language:
 
 
 class IngestionService:
-    def __init__(self, repo: IRulesRepository, scraper: Scraper,
-                 spacy_model: str = "en_core_web_md"):  #ToDo: Interface maken van scraper?
+    def __init__(self, repo: IRulesRepository, nav_repo: INavRepository, scraper: IScraper,
+                 spacy_model: str = "en_core_web_md"):
         self.repo = repo
         self.nlp = _get_spacy_model(spacy_model)
-        self.scraper = Scraper()
+        self.navRepo = nav_repo
+        self.scraper = scraper
 
     def ingest_sitemap_data(self, url: str, team_id: str):
         nav_items = self.scraper.fetch_and_parse(url)
@@ -35,17 +34,12 @@ class IngestionService:
         for i, item in enumerate(nav_items):
             auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
-            rag_text = (
-                f"Title: {item.title}\n"
-                f"Location: {item.location}\n"
-                f"Description: {item.description}\n"
-                f"Access: {auth_text}\n"
-            )
+            rag_text = self._format_nav_item(item)
 
             # 3. Embed en sla op
             vector = embed(rag_text)
 
-            self.repo.save_nav_chunk(
+            self.navRepo.save_nav_chunk(
                 team_id=team_id,
                 index=i,
                 text=rag_text,
@@ -178,3 +172,13 @@ class IngestionService:
             if s and (not cleaned or s != cleaned[-1]):
                 cleaned.append(s)
         return cleaned
+
+    def _format_nav_item(self, item) -> str:
+        auth_text = "Login required" if item.requires_auth else "Publicly accessible"
+
+        return (
+            f"Title: {item.title}\n"
+            f"Location: {item.location}\n"
+            f"Description: {item.description}\n"
+            f"Access: {auth_text}\n"
+        )

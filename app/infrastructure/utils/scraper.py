@@ -5,9 +5,10 @@ import requests
 import xml.etree.ElementTree as et
 
 from app.domain.models import NavigationItem
+from domain.interfaces import IScraper
 
 
-class Scraper:
+class SitemapScraper(IScraper):
     NAMESPACE = {'ns':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 
     def fetch_and_parse(self, url: str) -> list[NavigationItem]:
