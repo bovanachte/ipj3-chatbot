@@ -5,7 +5,7 @@ import requests
 import xml.etree.ElementTree as et
 
 from app.domain.models import NavigationItem
-from domain.interfaces import IScraper
+from app.domain.interfaces import IScraper
 
 
 class SitemapScraper(IScraper):

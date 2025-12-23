@@ -8,7 +8,7 @@ from spacy.language import Language
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from app.infrastructure.utils.embeddings import embed
-from domain.interfaces import IScraper, INavRepository, IRulesRepository
+from app.domain.interfaces import IScraper, INavRepository, IRulesRepository
 
 _SPACY_MODEL: Optional[Language] = None
 
@@ -25,7 +25,7 @@ class IngestionService:
                  spacy_model: str = "en_core_web_md"):
         self.repo = repo
         self.nlp = _get_spacy_model(spacy_model)
-        self.navRepo = nav_repo
+        self.nav_repo = nav_repo
         self.scraper = scraper
 
     def ingest_sitemap_data(self, url: str, team_id: str):
@@ -38,7 +38,7 @@ class IngestionService:
             # 3. Embed en sla op
             vector = embed(rag_text)
 
-            self.navRepo.save_nav_chunk(
+            self.nav_repo.save_nav_chunk(
                 team_id=team_id,
                 index=i,
                 text=rag_text,

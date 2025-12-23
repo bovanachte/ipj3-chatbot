@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.infrastructure.postgres.models import GameRuleModel, NavModel
 from app.infrastructure.utils.embeddings import embed
-from domain.interfaces import IRulesRepository, INavRepository
+from app.domain.interfaces import IRulesRepository, INavRepository
 
 
 class RulesRepository(IRulesRepository):

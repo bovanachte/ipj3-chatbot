@@ -1,6 +1,8 @@
-from app.domain.repositories import IRulesRepository
+
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
+from app.domain.interfaces import IRulesRepository
+
 
 class ChatService:
 
