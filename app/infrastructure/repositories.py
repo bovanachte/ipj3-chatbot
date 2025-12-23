@@ -1,7 +1,7 @@
 from sqlalchemy import select, distinct
 from sqlalchemy.orm import Session
 
-from app.infrastructure.postgres.models import GameRuleModel
+from app.infrastructure.postgres.models import GameRuleModel, NavModel
 from app.infrastructure.utils.embeddings import embed
 from domain.interfaces import IRulesRepository, INavRepository
 
@@ -49,4 +49,30 @@ class RulesRepository(IRulesRepository):
 
 
 class NavRepository(INavRepository):
-    def save_nav_chunk(self, team_id: str, index: int, text: str, embedding):
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def save_nav_chunk(self, team_id: str, index: int, text: str, embedding: list):
+
+        obj = NavModel(
+            team_id=team_id,
+            chunk_index=index,
+            content=text,
+            embedding=embedding
+        )
+        self.db.add(obj)
+        self.db.commit()
+
+    def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
+        q_embed = embed(question)
+
+        stmt = (
+            select(NavModel.content).where(NavModel.team_id == team_id)     # Filteren op team_id!!
+            .order_by(NavModel.embedding.op("<=>")(q_embed))    # Sorteer op Cosine Distance (<=> operator van pgvector)
+            .limit(top_k)
+        )
+
+        results = self.db.execute(stmt).scalars().all()
+
+        return "\n\n".join(results)

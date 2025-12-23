@@ -22,5 +22,7 @@ class NavModel(Base):
     team_id = Column(String, index=True, nullable=False)
     chunk_index = Column(Integer, nullable=False)
     content = Column(Text, nullable=False)
-    embedding = Column(Vector(1024), nullable=False)
+    embedding = Column(Vector(1024), nullable=False) # Deze dimensie (1024) matcht met ons gekozen embedding model (mxbai-embed-large)
+
+
 

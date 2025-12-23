@@ -32,7 +32,6 @@ class IngestionService:
         nav_items = self.scraper.fetch_and_parse(url)
 
         for i, item in enumerate(nav_items):
-            auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
             rag_text = self._format_nav_item(item)
 

@@ -26,3 +26,7 @@ class INavRepository(ABC):
     @abstractmethod
     def save_nav_chunk(self, team_id: str, index: int, text: str, embedding):
         pass
+
+    @abstractmethod
+    def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
+        pass
