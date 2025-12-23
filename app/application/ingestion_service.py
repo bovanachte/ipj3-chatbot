@@ -7,11 +7,11 @@ import spacy
 from spacy.language import Language
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-
-from app.domain.repositories import IRulesRepository
 from app.infrastructure.utils.embeddings import embed
+from app.domain.interfaces import IScraper, INavRepository, IRulesRepository
 
 _SPACY_MODEL: Optional[Language] = None
+
 
 def _get_spacy_model(name: str = "en_core_web_md") -> Language:
     global _SPACY_MODEL
@@ -19,18 +19,39 @@ def _get_spacy_model(name: str = "en_core_web_md") -> Language:
         _SPACY_MODEL = spacy.load(name, disable=["ner", "textcat"])
     return _SPACY_MODEL
 
+
 class IngestionService:
-    def __init__(self, repo: IRulesRepository, spacy_model: str = "en_core_web_md"):
+    def __init__(self, repo: IRulesRepository, nav_repo: INavRepository, scraper: IScraper,
+                 spacy_model: str = "en_core_web_md"):
         self.repo = repo
         self.nlp = _get_spacy_model(spacy_model)
+        self.nav_repo = nav_repo
+        self.scraper = scraper
+
+    def ingest_sitemap_data(self, url: str, team_id: str):
+        nav_items = self.scraper.fetch_and_parse(url)
+
+        for i, item in enumerate(nav_items):
+
+            rag_text = self._format_nav_item(item)
+
+            # 3. Embed en sla op
+            vector = embed(rag_text)
+
+            self.nav_repo.save_nav_chunk(
+                team_id=team_id,
+                index=i,
+                text=rag_text,
+                embedding=vector
+            )
 
     def semantic_chunk(
-        self,
-        text: str,
-        max_tokens: int = 180,
-        min_tokens: int = 40,
-        breakpoint_percentile_threshold: float = 0.95,
-        sentence_window: int = 2
+            self,
+            text: str,
+            max_tokens: int = 180,
+            min_tokens: int = 40,
+            breakpoint_percentile_threshold: float = 0.95,
+            sentence_window: int = 2
     ) -> List[str]:
         text = self._normalize(text)
         sentences = self._split_into_sentences(text)
@@ -43,7 +64,7 @@ class IngestionService:
         similarities = self._calculate_cosine_similarities(group_embeddings)
         if similarities:
             break_threshold = np.percentile(similarities, breakpoint_percentile_threshold * 100)
-            breakpoints = [i+1 for i, sim in enumerate(similarities) if sim < break_threshold]
+            breakpoints = [i + 1 for i, sim in enumerate(similarities) if sim < break_threshold]
         else:
             breakpoints = []
 
@@ -51,6 +72,17 @@ class IngestionService:
 
         final_chunks = self._refine_chunks_by_token_size(raw_chunks, max_tokens, min_tokens)
         return final_chunks
+
+    def ingest_rules_from_text(self, game_name: str, text: str):
+        chunks = self.semantic_chunk(text)
+        total = 0
+        for i, chunk in enumerate(chunks):
+            if not chunk.strip():
+                continue
+            vector = embed(chunk)
+            self.repo.save_rule_chunk(game_name, i, chunk, vector)
+            total += 1
+        return total
 
     def _split_into_sentences(self, text: str) -> List[str]:
         doc = self.nlp(text)
@@ -140,13 +172,12 @@ class IngestionService:
                 cleaned.append(s)
         return cleaned
 
-    def ingest_rules_from_text(self, game_name: str, text: str):
-        chunks = self.semantic_chunk(text)
-        total = 0
-        for i, chunk in enumerate(chunks):
-            if not chunk.strip():
-                continue
-            vector = embed(chunk)
-            self.repo.save_rule_chunk(game_name, i, chunk, vector)
-            total += 1
-        return total
+    def _format_nav_item(self, item) -> str:
+        auth_text = "Login required" if item.requires_auth else "Publicly accessible"
+
+        return (
+            f"Title: {item.title}\n"
+            f"Location: {item.location}\n"
+            f"Description: {item.description}\n"
+            f"Access: {auth_text}\n"
+        )
