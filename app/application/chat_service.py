@@ -1,3 +1,5 @@
+import os
+
 from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
 from app.domain.repositories import IRulesRepository
@@ -56,6 +58,18 @@ class ChatService:
         else:
             context = self.repo.query_similar_rules(question, game_name)
 
+        model = os.getenv("OLLAMA_MODEL", "gemma3:1b")
+
+        cached = self.repo.get_cached_response(
+            question=question,
+            game_name=game_name,
+            context=context,
+            model=model,
+        )
+        if cached is not None:
+            print("RESPONSE CACHE HIT")
+            return cached
+
         prompt = f"""
     You are a board game rules assistant.
     User question: {question}
@@ -65,4 +79,15 @@ class ChatService:
 
     Answer ONLY using the provided rules.
     """
-        return generate_llm_answer(prompt)
+
+        answer = generate_llm_answer(prompt)
+
+        self.repo.save_response(
+            question=question,
+            game_name=game_name,
+            context=context,
+            model=model,
+            response=answer,
+        )
+
+        return answer

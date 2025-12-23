@@ -38,7 +38,7 @@ class IngestionService:
             return []
 
         sentence_groups = self._create_sentence_windows(sentences, window=sentence_window)
-        group_embeddings = [embed(" ".join(group)) for group in sentence_groups]
+        group_embeddings = [embed(" ".join(group), repo=self.repo) for group in sentence_groups]
 
         similarities = self._calculate_cosine_similarities(group_embeddings)
         if similarities:
@@ -146,7 +146,7 @@ class IngestionService:
         for i, chunk in enumerate(chunks):
             if not chunk.strip():
                 continue
-            vector = embed(chunk)
+            vector = embed(chunk, repo=self.repo)
             self.repo.save_rule_chunk(game_name, i, chunk, vector)
             total += 1
         return total

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Text, Index
+from sqlalchemy import Column, Integer, String, Text, Index, TIMESTAMP, func
 from pgvector.sqlalchemy import Vector
 from app.infrastructure.postgres.database import Base
 
@@ -14,3 +14,24 @@ class GameRuleModel(Base):
     __table_args__ = (
         Index("ix_game_rules_game_chunk", "game_name", "chunk_index", unique=False),
     )
+
+class EmbeddingCacheModel(Base):
+    __tablename__ = "embedding_cache"
+
+    query_hash = Column(String, primary_key=True)
+    query_text = Column(Text, nullable=False)
+    embedding = Column(Vector(1024), nullable=False)
+    model = Column(String, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
+
+
+class ResponseCacheModel(Base):
+    __tablename__ = "response_cache"
+
+    cache_key = Column(String, primary_key=True)
+    question = Column(Text, nullable=False)
+    game_name = Column(String, nullable=True)
+    context_hash = Column(String, nullable=False)
+    response = Column(Text, nullable=False)
+    model = Column(String, nullable=False)
+    created_at = Column(TIMESTAMP, server_default=func.now())
