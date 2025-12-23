@@ -4,7 +4,7 @@ import requests
 class RecommendationService:
     def __init__(self):
         self.base_url = os.getenv(
-            "RECOMMENDER_BASE_URL",
+            "RECOMMENDATION_API_URL",
             "http://localhost:8002"
         ).rstrip("/")
 
