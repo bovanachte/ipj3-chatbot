@@ -1,20 +1,9 @@
-import os
-import requests
-
-from config.settings import settings
+from app.application.interfaces.recommendation_provider import IRecommendationProvider
 
 
 class RecommendationService:
+    def __init__(self, provider: IRecommendationProvider) -> None:
+        self._provider = provider
 
     def recommend(self, user_id: str) -> list[str]:
-        url = f"{settings.RECOMMENDATION_API_URL}/api/recommend/{user_id}"
-
-        resp = requests.get(
-            url,
-            timeout=10,
-        )
-
-        resp.raise_for_status()
-
-        data = resp.json()
-        return data.get("recommendations", [])
+        return self._provider.recommend(user_id)
