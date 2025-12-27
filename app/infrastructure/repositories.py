@@ -31,7 +31,7 @@ class RulesRepository(IRulesRepository):
 
         return "\n\n".join(results)
 
-    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding, team_id:str):
+    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
         obj = GameRuleModel(
             game_name=game_name,
             chunk_index=index,
