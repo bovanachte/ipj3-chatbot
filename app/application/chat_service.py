@@ -6,6 +6,7 @@ from app.domain.repositories import IRulesRepository
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
 from app.domain.domain_service.intent_detector import IntentDetector
+from config.settings import settings
 
 
 class ChatService:
@@ -58,13 +59,11 @@ class ChatService:
         else:
             context = self.repo.query_similar_rules(question, game_name)
 
-        model = os.getenv("OLLAMA_MODEL", "gemma3:1b")
-
         cached = self.repo.get_cached_response(
             question=question,
             game_name=game_name,
             context=context,
-            model=model,
+            model=settings.OLLAMA_MODEL,
         )
         if cached is not None:
             print("RESPONSE CACHE HIT")
@@ -86,7 +85,7 @@ class ChatService:
             question=question,
             game_name=game_name,
             context=context,
-            model=model,
+            model=settings.OLLAMA_MODEL,
             response=answer,
         )
 

@@ -4,13 +4,13 @@ import requests
 from app.domain.repositories import IRulesRepository
 from app.infrastructure.utils.cache_utils import normalize, sha256
 from app.infrastructure.postgres.models import EmbeddingCacheModel
+from config.settings import settings
+
 
 def embed(text: str, repo: IRulesRepository):
-    base_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434").rstrip("/")
-    model = os.getenv("OLLAMA_EMBED_MODEL", "mxbai-embed-large")
 
     normalized = normalize(text)
-    query_hash = sha256(normalized + model)
+    query_hash = sha256(normalized + settings.OLLAMA_EMBED_MODEL)
 
     cached = repo.get_cached_embedding(query_hash)
 
@@ -18,8 +18,8 @@ def embed(text: str, repo: IRulesRepository):
         return cached
 
     response = requests.post(
-        f"{base_url}/api/embeddings",
-        json={"model": model, "prompt": text},
+        f"{settings.OLLAMA_BASE_URL}/api/embeddings",
+        json={"model": settings.OLLAMA_EMBED_MODEL, "prompt": text},
         timeout=120,
     )
     response.raise_for_status()
@@ -35,7 +35,7 @@ def embed(text: str, repo: IRulesRepository):
         query_hash=query_hash,
         query_text=normalized,
         embedding=embedding,
-        model=model,
+        model=settings.OLLAMA_EMBED_MODEL,
     )
 
     return embedding

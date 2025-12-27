@@ -20,7 +20,6 @@ async def chat(
         answer = chat_service.ask(request.question, request.player_id)
         return ChatResponse(answer=answer)
     except Exception as e:
-        traceback.print_exc()
         return ChatResponse(error=str(e))
 
 @router.post("/ingest/rules")
