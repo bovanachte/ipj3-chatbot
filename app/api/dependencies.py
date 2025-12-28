@@ -5,7 +5,6 @@ from app.application.recommendation_service import RecommendationService
 from app.domain.domain_service.intent_detector import IntentDetector
 from app.infrastructure.postgres.database import get_db
 from app.infrastructure.recommendation_provider import HttpRecommendationProvider
-from app.infrastructure.rules_repository import RulesRepository
 from app.application.chat_service import ChatService
 from app.domain.domain_service.game_detector import GameDetector
 from app.application.ingestion_service import IngestionService
