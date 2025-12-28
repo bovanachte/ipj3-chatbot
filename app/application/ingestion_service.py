@@ -59,7 +59,7 @@ class IngestionService:
             return []
 
         sentence_groups = self._create_sentence_windows(sentences, window=sentence_window)
-        group_embeddings = [embed(" ".join(group)) for group in sentence_groups]
+        group_embeddings = [embed(" ".join(group), repo=self.repo) for group in sentence_groups]
 
         similarities = self._calculate_cosine_similarities(group_embeddings)
         if similarities:

@@ -11,6 +11,7 @@ from app.api.dependencies import get_chat_service, get_ingestion_service
 from app.api.model.sitemap_request import SitemapUrlRequest
 from app.application.chat_service import ChatService
 from app.application.ingestion_service import IngestionService
+import traceback
 
 router = APIRouter(prefix="/api")
 
@@ -20,7 +21,7 @@ async def chat(
     chat_service: ChatService = Depends(get_chat_service)
 ):
     try:
-        answer = chat_service.ask(request.question)
+        answer = chat_service.ask(request.question, request.player_id)
         return ChatResponse(answer=answer)
     except Exception as e:
         return ChatResponse(error=str(e))
