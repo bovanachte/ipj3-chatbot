@@ -138,7 +138,7 @@ class NavRepository(BaseRepository, INavRepository):
         self.db.add(obj)
         self.db.commit()
 
-    def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
+    def query_similar_nav(self, question: str, team_id: str, top_k: int = 2) -> str:
         q_embed = embed(question, repo=self)
 
         stmt = (

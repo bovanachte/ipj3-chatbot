@@ -174,17 +174,25 @@ class IngestionService:
     def _format_nav_item(self, item) -> str:
         auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
+        location_text = item.location
         type_info = "STATIC PAGE"
-        warning = ""
+        extra_desc = ""
 
         if item.is_template:
-            type_info = "DYNAMIC TEMPLATE (Requires specific ID, do not link directly)"
-            warning = " NOTE: This is a generic route, users must select a specific item from the overview first."
+            type_info = "OVERVIEW PAGE"
+
+            # We strippen alles vanaf "/:" of "/{"
+            if "/:" in location_text:
+                location_text = location_text.split("/:")[0]
+            elif "/{" in location_text:
+                location_text = location_text.split("/{")[0]
+
+            extra_desc = " (This is the overview page for these items)"
 
         return (
             f"Title: {item.title}\n"
-            f"Location: {item.location}\n"
-            f"Type: {type_info}\n" 
-            f"Description: {item.description}{warning}\n" 
+            f"Location: {location_text}\n" 
+            f"Type: {type_info}\n"
+            f"Description: {item.description}{extra_desc}\n"
             f"Access: {auth_text}\n"
         )

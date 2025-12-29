@@ -14,14 +14,14 @@ class IntentDetector:
         print(text.strip())
         return text.strip()
 
-    def detect(self, question: str) -> tuple[ChatIntent, float]: #ToDo deze in een valueObject steken
+    def detect(self, question: str) -> tuple[ChatIntent, float]: #ToDo deze in een valueObject steken?
         prompt = f"""
     Classify the intent and provide confidence (0.0–1.0).
 
     Intents:
-    - 'navigation': User asks for a link, page, login, profile, lobby, or specific location on the website.
+    - 'navigation': User asks for a link, page, login, profile, lobby, or specific location or feature on the website.
     - 'game_rules': User asks how to play a game, rules, moves, or winning conditions.
-    - 'game_recommendation': User asks for game suggestions.
+    - 'game_recommendation': User asks for GAME suggestions.
     - 'unknown': None of the above.
 
     Respond ONLY in valid JSON (no markdown, no explanation):

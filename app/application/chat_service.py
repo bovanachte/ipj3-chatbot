@@ -27,6 +27,7 @@ class ChatService:
         self.recommender = recommender
         self.nav_repo = nav_repo
         self.logger = logging.getLogger(__name__)
+
         if not self.logger.hasHandlers():
             logging.basicConfig(
                 level=settings.LOG_LEVEL,
@@ -37,12 +38,14 @@ class ChatService:
 
         intent, confidence = self.intent_detector.detect(question)
 
-        if intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
-            return self._handle_recommendation(player_id)
-        elif intent == ChatIntent.NAVIGATION and confidence > 0.7:
+        if intent == ChatIntent.NAVIGATION and confidence > 0.4:
             return self._handle_navigation(question, team_id)
 
-        return self._handle_rules(question)
+        elif intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
+            return self._handle_recommendation(player_id)
+
+        else:
+            return self._handle_rules(question)
 
     def _handle_recommendation(self, player_id: str) -> str:
         recs = self.recommender.recommend(player_id)
@@ -104,27 +107,26 @@ class ChatService:
         return answer
 
     def _handle_navigation(self, question, team_id):
-        self.logger.debug(f"Searching navigation for team_id: {team_id}")
         nav_context = self.nav_repo.query_similar_nav(question, team_id)
 
         if not nav_context:
-            self.logger.warning("No navigation context found in database.")
             return "I couldn't find that page on our website."
 
-        self.logger.debug(f"Retrieved Navigation Context:\n{nav_context}")
-
         prompt = f"""
-        Role: Support Bot that answers in English. 
-        Task: Answer using the Context, in full sentences.
+        Role: Website Navigation Assistant.
 
-        Rules:
-        1. If Type is 'STATIC PAGE': Provide the URL.
-        2. If Type is 'DYNAMIC TEMPLATE': Do NOT provide the URL. Guide to its overview page instead.
-
-        Context:
+        Context (Available Pages):
         {nav_context}
+
+        Task: 
+        Answer the user's question in full sentences using the Context.
 
         Question: "{question}"
         """
 
-        return generate_llm_answer(prompt)
+
+        answer = generate_llm_answer(prompt)
+
+        self.logger.debug(f"Searching navigation with this prompt \n: {prompt} and this answer: \n {answer}")
+
+        return answer
