@@ -15,13 +15,13 @@ class ChatService:
 
     def __init__(
             self,
-            repo: IRulesRepository,
+            rules_repo: IRulesRepository,
             detector: GameDetector,
             intent_detector: IntentDetector,
             recommender: RecommendationService,
             nav_repo: INavRepository
     ):
-        self.repo = repo
+        self.rules_repo = rules_repo
         self.detector = detector
         self.intent_detector = intent_detector
         self.recommender = recommender
@@ -57,15 +57,15 @@ class ChatService:
         return generate_llm_answer(prompt)
 
     def _handle_rules(self, question: str) -> str:
-        games = self.repo.get_all_games()
+        games = self.rules_repo.get_all_games()
         game_name = self.detector.detect_game(question, games)
 
         if game_name == "no_game_found":
             context = "I can't tell from your question what game you meant, could you specify?"
         else:
-            context = self.repo.query_similar_rules(question, game_name)
+            context = self.rules_repo.query_similar_rules(question, game_name)
 
-        cached = self.repo.get_cached_response(
+        cached = self.rules_repo.get_cached_response(
             question=question,
             game_name=game_name,
             context=context,
@@ -87,7 +87,7 @@ class ChatService:
 
         answer = generate_llm_answer(prompt)
 
-        self.repo.save_response(
+        self.rules_repo.save_response(
             question=question,
             game_name=game_name,
             context=context,

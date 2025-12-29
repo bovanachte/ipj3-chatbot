@@ -56,12 +56,8 @@ async def ingest_rules(
 async def ingest_sitemap(request: SitemapUrlRequest,
     ingest_service: IngestionService = Depends(get_ingestion_service)
                          ):
-    # --- DEBUG REGEL ---
-    print(f"DEBUG: Ik ga deze URL scrapen: '{request.url}'", flush=True)
-    # -------------------
     try:
         ingest_service.ingest_sitemap_data(request.url, request.team_id)
-        return Response()
 
     except Exception as e:
         print(f"ERROR: {str(e)}")

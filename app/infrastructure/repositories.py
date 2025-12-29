@@ -29,47 +29,6 @@ class BaseRepository:
         )
         self.db.commit()
 
-class RulesRepository(BaseRepository, IRulesRepository):
-
-    def __init__(self, db: Session):
-        super().__init__(db)
-        self.db = db
-
-    def query_similar_rules(self, question: str, game_name: str, top_k: int = 3) -> str:
-        q_embed = embed(question, self)
-
-        stmt = (
-            select(GameRuleModel.content)
-            .where(GameRuleModel.game_name == game_name)
-            .order_by(GameRuleModel.embedding.op("<=>")(q_embed))
-            .limit(top_k)
-        )
-
-        results = self.db.execute(stmt).scalars().all()
-
-        print(f"DEBUG: Retrieved {len(results)} chunks for '{question}'")
-        for i, content in enumerate(results):
-            print(f"Chunk {i}:")
-            print(f"Preview: {content[:100]}...")
-            print("-" * 50)
-
-        return "\n\n".join(results)
-
-    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
-        obj = GameRuleModel(
-            game_name=game_name,
-            chunk_index=index,
-            content=text,
-            embedding=embedding
-        )
-        self.db.add(obj)
-        self.db.commit()
-
-    def get_all_games(self) -> list[str]:
-        stmt = select(distinct(GameRuleModel.game_name))
-        results = self.db.execute(stmt).scalars().all()
-        return results
-
     def get_cached_response(
             self,
             question: str,
@@ -119,6 +78,49 @@ class RulesRepository(BaseRepository, IRulesRepository):
         )
         self.db.commit()
 
+class RulesRepository(BaseRepository, IRulesRepository):
+
+    def __init__(self, db: Session):
+        super().__init__(db)
+        self.db = db
+
+    def query_similar_rules(self, question: str, game_name: str, top_k: int = 3) -> str:
+        q_embed = embed(question, self)
+
+        stmt = (
+            select(GameRuleModel.content)
+            .where(GameRuleModel.game_name == game_name)
+            .order_by(GameRuleModel.embedding.op("<=>")(q_embed))
+            .limit(top_k)
+        )
+
+        results = self.db.execute(stmt).scalars().all()
+
+        print(f"DEBUG: Retrieved {len(results)} chunks for '{question}'")
+        for i, content in enumerate(results):
+            print(f"Chunk {i}:")
+            print(f"Preview: {content[:100]}...")
+            print("-" * 50)
+
+        return "\n\n".join(results)
+
+    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
+        obj = GameRuleModel(
+            game_name=game_name,
+            chunk_index=index,
+            content=text,
+            embedding=embedding
+        )
+        self.db.add(obj)
+        self.db.commit()
+
+    def get_all_games(self) -> list[str]:
+        stmt = select(distinct(GameRuleModel.game_name))
+        results = self.db.execute(stmt).scalars().all()
+        return results
+
+
+
 class NavRepository(BaseRepository, INavRepository):
 
     def __init__(self, db: Session):
@@ -137,7 +139,7 @@ class NavRepository(BaseRepository, INavRepository):
         self.db.commit()
 
     def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
-        q_embed = embed(question)
+        q_embed = embed(question, repo=self)
 
         stmt = (
             select(NavModel.content).where(NavModel.team_id == team_id)     # Filteren op team_id!!

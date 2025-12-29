@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
+#ToDo deze klasse aanpassen gelijk AI_Speler
 load_dotenv()
 
 user = os.getenv("POSTGRES_USER", "user")
