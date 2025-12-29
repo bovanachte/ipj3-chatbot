@@ -1,13 +1,14 @@
 import os
 import requests
 
-from app.domain.interfaces import IRulesRepository
+from app.domain.interfaces import IRulesRepository, INavRepository
+from app.infrastructure.repositories import BaseRepository
 from app.infrastructure.utils.cache_utils import normalize, sha256
 from app.infrastructure.postgres.models import EmbeddingCacheModel
 from config.settings import settings
 
 
-def embed(text: str, repo: IRulesRepository):
+def embed(text: str, repo: BaseRepository):
 
     normalized = normalize(text)
     query_hash = sha256(normalized + settings.OLLAMA_EMBED_MODEL)

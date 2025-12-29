@@ -6,10 +6,33 @@ from app.infrastructure.utils.cache_utils import sha256, normalize
 from app.infrastructure.utils.embeddings import embed
 from app.domain.interfaces import IRulesRepository, INavRepository
 
+class BaseRepository:
+    def __init__(self, db: Session):
+        self.db = db
 
-class RulesRepository(IRulesRepository):
+    def get_cached_embedding(self, query_hash: str):
+        cached = (
+            self.db.query(EmbeddingCacheModel)
+            .filter(EmbeddingCacheModel.query_hash == query_hash)
+            .first()
+        )
+        return cached.embedding if cached else None
+
+    def save_embedding(self, query_hash: str, query_text: str, embedding, model: str) -> None:
+        self.db.add(
+            EmbeddingCacheModel(
+                query_hash=query_hash,
+                query_text=query_text,
+                embedding=embedding,
+                model=model,
+            )
+        )
+        self.db.commit()
+
+class RulesRepository(BaseRepository, IRulesRepository):
 
     def __init__(self, db: Session):
+        super().__init__(db)
         self.db = db
 
     def query_similar_rules(self, question: str, game_name: str, top_k: int = 3) -> str:
@@ -46,31 +69,6 @@ class RulesRepository(IRulesRepository):
         stmt = select(distinct(GameRuleModel.game_name))
         results = self.db.execute(stmt).scalars().all()
         return results
-
-    def get_cached_embedding(self, query_hash: str):
-        cached = (
-            self.db.query(EmbeddingCacheModel)
-            .filter(EmbeddingCacheModel.query_hash == query_hash)
-            .first()
-        )
-        return cached.embedding if cached else None
-
-    def save_embedding(
-            self,
-            query_hash: str,
-            query_text: str,
-            embedding,
-            model: str,
-    ) -> None:
-        self.db.add(
-            EmbeddingCacheModel(
-                query_hash=query_hash,
-                query_text=query_text,
-                embedding=embedding,
-                model=model,
-            )
-        )
-        self.db.commit()
 
     def get_cached_response(
             self,
@@ -121,9 +119,10 @@ class RulesRepository(IRulesRepository):
         )
         self.db.commit()
 
-class NavRepository(INavRepository):
+class NavRepository(BaseRepository, INavRepository):
 
     def __init__(self, db: Session):
+        super().__init__(db)
         self.db = db
 
     def save_nav_chunk(self, team_id: str, index: int, text: str, embedding: list):
