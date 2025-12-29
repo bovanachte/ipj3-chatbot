@@ -174,9 +174,17 @@ class IngestionService:
     def _format_nav_item(self, item) -> str:
         auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
+        type_info = "STATIC PAGE"
+        warning = ""
+
+        if item.is_template:
+            type_info = "DYNAMIC TEMPLATE (Requires specific ID, do not link directly)"
+            warning = " NOTE: This is a generic route, users must select a specific item from the overview first."
+
         return (
             f"Title: {item.title}\n"
             f"Location: {item.location}\n"
-            f"Description: {item.description}\n"
+            f"Type: {type_info}\n" 
+            f"Description: {item.description}{warning}\n" 
             f"Access: {auth_text}\n"
         )

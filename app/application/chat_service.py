@@ -104,13 +104,17 @@ class ChatService:
             return "I couldn't find that page on our website."
 
         prompt = f"""
-                You are a website navigation assistant.
-                User asks: {question}
+        Role: Support Bot. 
+        Task: Answer strictly in the user's language using the Context, in full sentences.
 
-                Available links found in sitemap:
-                {nav_context}
+        Rules:
+        1. If Type is 'STATIC PAGE': Provide the URL.
+        2. If Type is 'DYNAMIC TEMPLATE': Do NOT provide the URL. Guide to its overview page instead.
 
-                Answer the user by providing the correct link(s) from the context. 
-                Keep it short.
-                """
+        Context:
+        {nav_context}
+
+        Question: "{question}"
+        """
+
         return generate_llm_answer(prompt)
