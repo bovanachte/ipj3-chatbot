@@ -5,7 +5,7 @@ from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository
+from app.domain.interfaces import IRulesRepository, INavRepository
 
 from app.domain.domain_service.intent_detector import IntentDetector
 from config.settings import settings
@@ -19,18 +19,22 @@ class ChatService:
             detector: GameDetector,
             intent_detector: IntentDetector,
             recommender: RecommendationService,
+            nav_repo: INavRepository
     ):
         self.repo = repo
         self.detector = detector
         self.intent_detector = intent_detector
         self.recommender = recommender
+        self.nav_repo = nav_repo
 
-    def ask(self, question: str, player_id: str | None = None) -> str:
+    def ask(self, question: str, player_id: str | None = None, team_id: str = "0") -> str:
 
         intent, confidence = self.intent_detector.detect(question)
 
         if intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
             return self._handle_recommendation(player_id)
+        elif intent == ChatIntent.NAVIGATION and confidence > 0.7:
+            return self._handle_navigation(question, team_id)
 
         return self._handle_rules(question)
 
@@ -92,3 +96,21 @@ class ChatService:
         )
 
         return answer
+
+    def _handle_navigation(self, question, team_id):
+        nav_context = self.nav_repo.query_similar_nav(question, team_id)
+
+        if not nav_context:
+            return "I couldn't find that page on our website."
+
+        prompt = f"""
+                You are a website navigation assistant.
+                User asks: {question}
+
+                Available links found in sitemap:
+                {nav_context}
+
+                Answer the user by providing the correct link(s) from the context. 
+                Keep it short.
+                """
+        return generate_llm_answer(prompt)
