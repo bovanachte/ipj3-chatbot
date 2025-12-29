@@ -1,5 +1,5 @@
 
-import os
+import logging
 
 from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
@@ -26,6 +26,12 @@ class ChatService:
         self.intent_detector = intent_detector
         self.recommender = recommender
         self.nav_repo = nav_repo
+        self.logger = logging.getLogger(__name__)
+        if not self.logger.hasHandlers():
+            logging.basicConfig(
+                level=settings.LOG_LEVEL,
+                format="%(asctime)s | %(levelname)s | %(message)s"
+            )
 
     def ask(self, question: str, player_id: str | None = None, team_id: str = "0") -> str:
 
@@ -98,14 +104,18 @@ class ChatService:
         return answer
 
     def _handle_navigation(self, question, team_id):
+        self.logger.debug(f"Searching navigation for team_id: {team_id}")
         nav_context = self.nav_repo.query_similar_nav(question, team_id)
 
         if not nav_context:
+            self.logger.warning("No navigation context found in database.")
             return "I couldn't find that page on our website."
 
+        self.logger.debug(f"Retrieved Navigation Context:\n{nav_context}")
+
         prompt = f"""
-        Role: Support Bot. 
-        Task: Answer strictly in the user's language using the Context, in full sentences.
+        Role: Support Bot that answers in English. 
+        Task: Answer using the Context, in full sentences.
 
         Rules:
         1. If Type is 'STATIC PAGE': Provide the URL.

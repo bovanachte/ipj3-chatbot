@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 class Settings:
     load_dotenv()
+    LOG_LEVEL = os.getenv("LOG_LEVEL", "DEBUG")
 
     # Database
     POSTGRES_USER = os.getenv("POSTGRES_USER", "user")
