@@ -4,8 +4,7 @@ from PyPDF2 import PdfReader
 from requests import Response
 from starlette import status
 
-from app.api.model.chat_request import ChatRequest
-from app.api.model.chat_response import ChatResponse
+from app.api.model.chat_models import ChatRequest, ChatResponse
 
 from app.api.dependencies import get_chat_service, get_ingestion_service
 from app.api.model.sitemap_request import SitemapUrlRequest
@@ -21,7 +20,13 @@ async def chat(
     chat_service: ChatService = Depends(get_chat_service)
 ):
     try:
-        answer = chat_service.ask(request.question, request.team_id, request.player_id)
+        answer = chat_service.ask(
+            question=request.question,
+            team_id=request.context.team_id,
+            game_name=request.context.game_name,
+            page_url=request.context.page_url,
+            history=request.history
+        )
         return ChatResponse(answer=answer)
     except Exception as e:
         return ChatResponse(error=str(e))
