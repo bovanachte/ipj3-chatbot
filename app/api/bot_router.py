@@ -3,8 +3,7 @@ from fastapi import APIRouter, UploadFile, File, Form, HTTPException, Depends
 from PyPDF2 import PdfReader
 from requests import Response
 
-from app.api.model.chat_request import ChatRequest
-from app.api.model.chat_response import ChatResponse
+from app.api.model.chat_models import ChatRequest, ChatResponse
 
 from app.api.dependencies import get_chat_service, get_ingestion_service
 from app.api.model.sitemap_request import SitemapUrlRequest
@@ -19,13 +18,20 @@ async def chat(
     chat_service: ChatService = Depends(get_chat_service)
 ):
     try:
-        answer = chat_service.ask(request.question, request.player_id)
+        answer = chat_service.ask(
+            question=request.question,
+            team_id=request.context.team_id,
+            game_name=request.context.game_name,
+            page_url=request.context.page_url,
+            history=request.history
+        )
         return ChatResponse(answer=answer)
     except Exception as e:
         return ChatResponse(error=str(e))
 
 @router.post("/ingest/rules")
 async def ingest_rules(
+    team_id: str = Form(...),
     game_name: str = Form(...),
     file: UploadFile = File(...),
     ingest_service: IngestionService = Depends(get_ingestion_service),
@@ -44,9 +50,9 @@ async def ingest_rules(
         if not text:
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-        total_chunks = ingest_service.ingest_rules_from_text(game_name, text)
+        total_chunks = ingest_service.ingest_rules_from_text(team_id, game_name, text)
 
-        return {"game_name": game_name, "chunks_stored": total_chunks}
+        return {"team_id": team_id,"game_name": game_name, "chunks_stored": total_chunks}
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Ingestion failed: {str(e)}")

@@ -8,6 +8,8 @@ class IScraper(ABC):
     def fetch_and_parse(self, url: str):
         pass
 
+
+
 class ICacheRepository(ABC):
     @abstractmethod
     def get_cached_embedding(self, query_hash: str):
@@ -26,6 +28,7 @@ class ICacheRepository(ABC):
     @abstractmethod
     def get_cached_response(
             self,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,
@@ -36,6 +39,7 @@ class ICacheRepository(ABC):
     @abstractmethod
     def save_response(
             self,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,
@@ -48,15 +52,15 @@ class ICacheRepository(ABC):
 class IRulesRepository(ICacheRepository):
 
     @abstractmethod
-    def query_similar_rules(self, question: str, game_name: str) -> str:
+    def query_similar_rules(self, team_id: str, question: str, game_name: str) -> str:
         pass
 
     @abstractmethod
-    def save_rule_chunk(self, game_name: str, index: int, text: str, embedding):
+    def save_rule_chunk(self, team_id: str, game_name: str, index: int, text: str, embedding):
         pass
 
     @abstractmethod
-    def get_all_games(self):
+    def get_games_for_team(self, team_id: str) -> list[str]:
         pass
 
 

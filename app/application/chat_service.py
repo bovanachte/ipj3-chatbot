@@ -1,6 +1,9 @@
 
 import logging
+import os
+from typing import List
 
+from app.api.model.chat_models import ChatMessage
 from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
@@ -34,7 +37,15 @@ class ChatService:
                 format="%(asctime)s | %(levelname)s | %(message)s"
             )
 
-    def ask(self, question: str, player_id: str | None = None, team_id: str = "0") -> str:
+    def ask(
+            self,
+            question: str,
+            team_id: str,
+            game_name: str | None = None,
+            page_url: str | None = None,
+            history: List[ChatMessage] = [],
+            player_id: str | None = None,
+    ) -> str:
 
         intent, confidence = self.intent_detector.detect(question)
 
@@ -44,8 +55,13 @@ class ChatService:
         elif intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
             return self._handle_recommendation(player_id)
 
-        else:
-            return self._handle_rules(question)
+        return self._handle_rules(
+            question=question,
+            team_id=team_id,
+            game_name=game_name,
+            page_url=page_url,
+            history=history
+        )
 
     def _handle_recommendation(self, player_id: str) -> str:
         recs = self.recommender.recommend(player_id)
@@ -65,16 +81,30 @@ class ChatService:
     """
         return generate_llm_answer(prompt)
 
-    def _handle_rules(self, question: str) -> str:
-        games = self.rules_repo.get_all_games()
-        game_name = self.detector.detect_game(question, games)
+    def _handle_rules(
+            self,
+            question: str,
+            team_id: str,
+            game_name: str | None = None,
+            page_url: str | None = None,
+            history: List[ChatMessage] = []
+    ) -> str:
+        if not game_name:
+            games = self.rules_repo.get_games_for_team(team_id)
+            if not games:
+                return "No games have been uploaded for your team yet."
+            game_name = self.detector.detect_game(question, games)
+            if game_name == "no_game_found":
+                return "I can't tell from your question what game you meant, could you specify?"
 
-        if game_name == "no_game_found":
-            context = "I can't tell from your question what game you meant, could you specify?"
-        else:
-            context = self.rules_repo.query_similar_rules(question, game_name)
+
+        context = self.rules_repo.query_similar_rules(team_id, question, game_name)
+
+        if not context.strip():
+            return f"I couldn't find any rules for **{game_name}** relevant to your question."
 
         cached = self.rules_repo.get_cached_response(
+            team_id=team_id,
             question=question,
             game_name=game_name,
             context=context,
@@ -84,19 +114,28 @@ class ChatService:
             print("RESPONSE CACHE HIT")
             return cached
 
+        history = "\n".join(
+            f"{msg.role}: {msg.content}" for msg in history
+        )
+
         prompt = f"""
-    You are a board game rules assistant.
-    User question: {question}
+        You are a board game rules assistant.
+        Page URL: {page_url}
+        User question: {question}
 
-    Relevant rules:
-    {context}
+        Chat history:
+        {history}
 
-    Answer ONLY using the provided rules.
-    """
+        Relevant rules:
+        {context}
+
+        Answer ONLY using the provided rules.
+        """
 
         answer = generate_llm_answer(prompt)
 
         self.rules_repo.save_response(
+            team_id=team_id,
             question=question,
             game_name=game_name,
             context=context,
