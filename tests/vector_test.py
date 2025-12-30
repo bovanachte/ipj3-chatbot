@@ -6,7 +6,7 @@
 # data = {
 #     "question": "En hoe win je?",
 #     "context": {
-#         "team_id": 18,
+#         "team_id": "18",
 #         "game_name": "Blokus",
 #         "page_url": "/games/blokus"
 #     },

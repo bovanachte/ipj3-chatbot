@@ -12,15 +12,15 @@ class IScraper(ABC):
 class IRulesRepository(ABC):
 
     @abstractmethod
-    def query_similar_rules(self, team_id: int, question: str, game_name: str) -> str:
+    def query_similar_rules(self, team_id: str, question: str, game_name: str) -> str:
         pass
 
     @abstractmethod
-    def save_rule_chunk(self, team_id: int, game_name: str, index: int, text: str, embedding):
+    def save_rule_chunk(self, team_id: str, game_name: str, index: int, text: str, embedding):
         pass
 
     @abstractmethod
-    def get_games_for_team(self, team_id: int) -> list[str]:
+    def get_games_for_team(self, team_id: str) -> list[str]:
         pass
 
     @abstractmethod
@@ -40,7 +40,7 @@ class IRulesRepository(ABC):
     @abstractmethod
     def get_cached_response(
             self,
-            team_id: int,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,
@@ -51,7 +51,7 @@ class IRulesRepository(ABC):
     @abstractmethod
     def save_response(
             self,
-            team_id: int,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,

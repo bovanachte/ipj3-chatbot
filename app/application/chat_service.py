@@ -30,7 +30,7 @@ class ChatService:
     def ask(
             self,
             question: str,
-            team_id: int,
+            team_id: str,
             game_name: str | None = None,
             page_url: str | None = None,
             history: List[ChatMessage] = [],
@@ -71,7 +71,7 @@ class ChatService:
     def _handle_rules(
             self,
             question: str,
-            team_id: int,
+            team_id: str,
             game_name: str | None = None,
             page_url: str | None = None,
             history: List[ChatMessage] = []

@@ -12,7 +12,7 @@ class RulesRepository(IRulesRepository):
     def __init__(self, db: Session):
         self.db = db
 
-    def query_similar_rules(self, team_id: int, question: str, game_name: str, top_k: int = 3) -> str:
+    def query_similar_rules(self, team_id: str, question: str, game_name: str, top_k: int = 3) -> str:
         q_embed = embed(question, self)
 
         stmt = (
@@ -35,7 +35,7 @@ class RulesRepository(IRulesRepository):
 
         return "\n\n".join(results)
 
-    def save_rule_chunk(self, team_id: int, game_name: str, index: int, text: str, embedding):
+    def save_rule_chunk(self, team_id: str, game_name: str, index: int, text: str, embedding):
         obj = GameRuleModel(
             team_id=team_id,
             game_name=game_name,
@@ -46,7 +46,7 @@ class RulesRepository(IRulesRepository):
         self.db.add(obj)
         self.db.commit()
 
-    def get_games_for_team(self, team_id: int) -> list[str]:
+    def get_games_for_team(self, team_id: str) -> list[str]:
         stmt = (
             select(distinct(GameRuleModel.game_name))
             .where(GameRuleModel.team_id == team_id)
@@ -80,7 +80,7 @@ class RulesRepository(IRulesRepository):
 
     def get_cached_response(
             self,
-            team_id: int,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,
@@ -107,7 +107,7 @@ class RulesRepository(IRulesRepository):
 
     def save_response(
             self,
-            team_id: int,
+            team_id: str,
             question: str,
             game_name: str | None,
             context: str,

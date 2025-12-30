@@ -7,7 +7,7 @@ def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 def _build_cache_key(
-    team_id: int,
+    team_id: str,
     question: str,
     game_name: str | None,
     context: str,

@@ -33,7 +33,7 @@ async def chat(
 
 @router.post("/ingest/rules")
 async def ingest_rules(
-    team_id: int = Form(...),
+    team_id: str = Form(...),
     game_name: str = Form(...),
     file: UploadFile = File(...),
     ingest_service: IngestionService = Depends(get_ingestion_service),

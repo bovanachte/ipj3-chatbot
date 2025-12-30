@@ -6,7 +6,7 @@ class GameRuleModel(Base):
     __tablename__ = "game_rules"
 
     id = Column(Integer, primary_key=True, index=True)
-    team_id = Column(Integer, index=True, nullable=False)
+    team_id = Column(String, index=True, nullable=False)
     game_name = Column(String, index=True, nullable=False)
     chunk_index = Column(Integer, nullable=False)
     content = Column(Text, nullable=False)
@@ -39,7 +39,7 @@ class ResponseCacheModel(Base):
     __tablename__ = "response_cache"
 
     cache_key = Column(String, primary_key=True)
-    team_id = Column(Integer, index=True, nullable=False)
+    team_id = Column(String, index=True, nullable=False)
     question = Column(Text, nullable=False)
     game_name = Column(String, nullable=True)
     context_hash = Column(String, nullable=False)

@@ -73,7 +73,7 @@ class IngestionService:
         final_chunks = self._refine_chunks_by_token_size(raw_chunks, max_tokens, min_tokens)
         return final_chunks
 
-    def ingest_rules_from_text(self, team_id: int, game_name: str, text: str):
+    def ingest_rules_from_text(self, team_id: str, game_name: str, text: str):
         chunks = self.semantic_chunk(text)
         total = 0
         for i, chunk in enumerate(chunks):

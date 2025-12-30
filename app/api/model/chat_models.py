@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import List
 
 class ChatContext(BaseModel):
-    team_id: int
+    team_id: str
     game_name: str | None = None
     page_url: str | None = None
 
