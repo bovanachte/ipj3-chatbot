@@ -13,7 +13,8 @@ from app.infrastructure.utils.scraper import SitemapScraper
 
 
 def get_chat_service(db: Session = Depends(get_db)) -> ChatService:
-    repo = RulesRepository(db)
+    rules_repo = RulesRepository(db)
+    nav_repo = NavRepository(db)
     detector = GameDetector()
     intent_detector = IntentDetector()
 
@@ -21,7 +22,8 @@ def get_chat_service(db: Session = Depends(get_db)) -> ChatService:
     recommender = RecommendationService(recommendation_provider)
 
     return ChatService(
-        repo=repo,
+        rules_repo=rules_repo,
+        nav_repo=nav_repo,
         detector=detector,
         intent_detector=intent_detector,
         recommender=recommender,
@@ -29,8 +31,8 @@ def get_chat_service(db: Session = Depends(get_db)) -> ChatService:
 
 
 def get_ingestion_service(db: Session = Depends(get_db)) -> IngestionService:
-    repo = RulesRepository(db)
+    rules_repo = RulesRepository(db)
     nav_repo = NavRepository(db)
 
     scraper = SitemapScraper()
-    return IngestionService(repo=repo, nav_repo=nav_repo, scraper=scraper)
+    return IngestionService(rules_repo=rules_repo, nav_repo=nav_repo, scraper=scraper)

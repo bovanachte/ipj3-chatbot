@@ -21,9 +21,9 @@ def _get_spacy_model(name: str = "en_core_web_md") -> Language:
 
 
 class IngestionService:
-    def __init__(self, repo: IRulesRepository, nav_repo: INavRepository, scraper: IScraper,
+    def __init__(self, rules_repo: IRulesRepository, nav_repo: INavRepository, scraper: IScraper,
                  spacy_model: str = "en_core_web_md"):
-        self.repo = repo
+        self.rules_repo = rules_repo
         self.nlp = _get_spacy_model(spacy_model)
         self.nav_repo = nav_repo
         self.scraper = scraper
@@ -35,8 +35,7 @@ class IngestionService:
 
             rag_text = self._format_nav_item(item)
 
-            # 3. Embed en sla op
-            vector = embed(rag_text)
+            vector = embed(rag_text, repo=self.nav_repo)
 
             self.nav_repo.save_nav_chunk(
                 team_id=team_id,
@@ -59,7 +58,7 @@ class IngestionService:
             return []
 
         sentence_groups = self._create_sentence_windows(sentences, window=sentence_window)
-        group_embeddings = [embed(" ".join(group), repo=self.repo) for group in sentence_groups]
+        group_embeddings = [embed(" ".join(group), repo=self.rules_repo) for group in sentence_groups]
 
         similarities = self._calculate_cosine_similarities(group_embeddings)
         if similarities:
@@ -79,8 +78,8 @@ class IngestionService:
         for i, chunk in enumerate(chunks):
             if not chunk.strip():
                 continue
-            vector = embed(chunk)
-            self.repo.save_rule_chunk(game_name, i, chunk, vector)
+            vector = embed(chunk, repo=self.rules_repo)
+            self.rules_repo.save_rule_chunk(game_name, i, chunk, vector)
             total += 1
         return total
 
@@ -175,9 +174,25 @@ class IngestionService:
     def _format_nav_item(self, item) -> str:
         auth_text = "Login required" if item.requires_auth else "Publicly accessible"
 
+        location_text = item.location
+        type_info = "STATIC PAGE"
+        extra_desc = ""
+
+        if item.is_template:
+            type_info = "OVERVIEW PAGE"
+
+            # We strippen alles vanaf "/:" of "/{"
+            if "/:" in location_text:
+                location_text = location_text.split("/:")[0]
+            elif "/{" in location_text:
+                location_text = location_text.split("/{")[0]
+
+            extra_desc = " (This is the overview page for these items)"
+
         return (
             f"Title: {item.title}\n"
-            f"Location: {item.location}\n"
-            f"Description: {item.description}\n"
+            f"Location: {location_text}\n" 
+            f"Type: {type_info}\n"
+            f"Description: {item.description}{extra_desc}\n"
             f"Access: {auth_text}\n"
         )

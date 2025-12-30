@@ -15,7 +15,6 @@ def generate_llm_answer(prompt: str) -> str:
         raise RuntimeError(f"Could not reach Ollama at {settings.OLLAMA_BASE_URL}: {e}") from e
 
     if not resp.ok:
-        # Belangrijk: NIET terugvallen naar CLI, maar duidelijke fout geven
         raise RuntimeError(
             f"Ollama error {resp.status_code} from {settings.OLLAMA_BASE_URL}/api/generate: {resp.text}"
         )

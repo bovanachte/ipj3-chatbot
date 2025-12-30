@@ -1,11 +1,11 @@
 
-import os
+import logging
 
 from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository
+from app.domain.interfaces import IRulesRepository, INavRepository
 
 from app.domain.domain_service.intent_detector import IntentDetector
 from config.settings import settings
@@ -15,24 +15,37 @@ class ChatService:
 
     def __init__(
             self,
-            repo: IRulesRepository,
+            rules_repo: IRulesRepository,
             detector: GameDetector,
             intent_detector: IntentDetector,
             recommender: RecommendationService,
+            nav_repo: INavRepository
     ):
-        self.repo = repo
+        self.rules_repo = rules_repo
         self.detector = detector
         self.intent_detector = intent_detector
         self.recommender = recommender
+        self.nav_repo = nav_repo
+        self.logger = logging.getLogger(__name__)
 
-    def ask(self, question: str, player_id: str | None = None) -> str:
+        if not self.logger.hasHandlers():
+            logging.basicConfig(
+                level=settings.LOG_LEVEL,
+                format="%(asctime)s | %(levelname)s | %(message)s"
+            )
+
+    def ask(self, question: str, player_id: str | None = None, team_id: str = "0") -> str:
 
         intent, confidence = self.intent_detector.detect(question)
 
-        if intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
+        if intent == ChatIntent.NAVIGATION and confidence > 0.4:
+            return self._handle_navigation(question, team_id)
+
+        elif intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
             return self._handle_recommendation(player_id)
 
-        return self._handle_rules(question)
+        else:
+            return self._handle_rules(question)
 
     def _handle_recommendation(self, player_id: str) -> str:
         recs = self.recommender.recommend(player_id)
@@ -53,15 +66,15 @@ class ChatService:
         return generate_llm_answer(prompt)
 
     def _handle_rules(self, question: str) -> str:
-        games = self.repo.get_all_games()
+        games = self.rules_repo.get_all_games()
         game_name = self.detector.detect_game(question, games)
 
         if game_name == "no_game_found":
             context = "I can't tell from your question what game you meant, could you specify?"
         else:
-            context = self.repo.query_similar_rules(question, game_name)
+            context = self.rules_repo.query_similar_rules(question, game_name)
 
-        cached = self.repo.get_cached_response(
+        cached = self.rules_repo.get_cached_response(
             question=question,
             game_name=game_name,
             context=context,
@@ -83,12 +96,37 @@ class ChatService:
 
         answer = generate_llm_answer(prompt)
 
-        self.repo.save_response(
+        self.rules_repo.save_response(
             question=question,
             game_name=game_name,
             context=context,
             model=settings.OLLAMA_MODEL,
             response=answer,
         )
+
+        return answer
+
+    def _handle_navigation(self, question, team_id):
+        nav_context = self.nav_repo.query_similar_nav(question, team_id)
+
+        if not nav_context:
+            return "I couldn't find that page on our website."
+
+        prompt = f"""
+        Role: Website Navigation Assistant.
+
+        Context (Available Pages):
+        {nav_context}
+
+        Task: 
+        Answer the user's question in full sentences using the Context.
+
+        Question: "{question}"
+        """
+
+
+        answer = generate_llm_answer(prompt)
+
+        self.logger.debug(f"Searching navigation with this prompt \n: {prompt} and this answer: \n {answer}")
 
         return answer
