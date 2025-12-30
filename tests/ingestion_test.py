@@ -9,6 +9,7 @@
 #         "file": (file_path, f, "text/plain")
 #     }
 #     data = {
+#         "team_id": 18,
 #         "game_name": "Blokus"
 #     }
 #

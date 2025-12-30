@@ -6,13 +6,14 @@ class GameRuleModel(Base):
     __tablename__ = "game_rules"
 
     id = Column(Integer, primary_key=True, index=True)
+    team_id = Column(Integer, index=True, nullable=False)
     game_name = Column(String, index=True, nullable=False)
     chunk_index = Column(Integer, nullable=False)
     content = Column(Text, nullable=False)
     embedding = Column(Vector(1024), nullable=False)
 
     __table_args__ = (
-        Index("ix_game_rules_game_chunk", "game_name", "chunk_index", unique=False),
+        Index("ix_game_rules_game_chunk", "team_id", "game_name", "chunk_index", unique=False),
     )
 
 class NavModel(Base):
