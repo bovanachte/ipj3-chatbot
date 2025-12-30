@@ -25,14 +25,14 @@ class ChatService:
         self.intent_detector = intent_detector
         self.recommender = recommender
 
-    def ask(self, question: str, player_id: str | None = None) -> str:
+    def ask(self, question: str, team_id: int, player_id: str | None = None) -> str:
 
         intent, confidence = self.intent_detector.detect(question)
 
         if intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
             return self._handle_recommendation(player_id)
 
-        return self._handle_rules(question)
+        return self._handle_rules(question, team_id)
 
     def _handle_recommendation(self, player_id: str) -> str:
         recs = self.recommender.recommend(player_id)
@@ -52,16 +52,19 @@ class ChatService:
     """
         return generate_llm_answer(prompt)
 
-    def _handle_rules(self, question: str) -> str:
-        games = self.repo.get_all_games()
+    def _handle_rules(self, question: str, team_id: int) -> str:
+        games = self.repo.get_games_for_team(team_id)
+        if not games:
+            return "No games have been uploaded for your team yet"
         game_name = self.detector.detect_game(question, games)
 
         if game_name == "no_game_found":
-            context = "I can't tell from your question what game you meant, could you specify?"
+            return "I can't tell from your question what game you meant, could you specify?"
         else:
-            context = self.repo.query_similar_rules(question, game_name)
+            context = self.repo.query_similar_rules(team_id, question, game_name)
 
         cached = self.repo.get_cached_response(
+            team_id=team_id,
             question=question,
             game_name=game_name,
             context=context,
@@ -84,6 +87,7 @@ class ChatService:
         answer = generate_llm_answer(prompt)
 
         self.repo.save_response(
+            team_id=team_id,
             question=question,
             game_name=game_name,
             context=context,

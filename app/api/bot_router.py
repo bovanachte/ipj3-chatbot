@@ -21,7 +21,7 @@ async def chat(
     chat_service: ChatService = Depends(get_chat_service)
 ):
     try:
-        answer = chat_service.ask(request.question, request.player_id)
+        answer = chat_service.ask(request.question, request.team_id, request.player_id)
         return ChatResponse(answer=answer)
     except Exception as e:
         return ChatResponse(error=str(e))

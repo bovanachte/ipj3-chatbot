@@ -39,6 +39,7 @@ class ResponseCacheModel(Base):
     __tablename__ = "response_cache"
 
     cache_key = Column(String, primary_key=True)
+    team_id = Column(Integer, index=True, nullable=False)
     question = Column(Text, nullable=False)
     game_name = Column(String, nullable=True)
     context_hash = Column(String, nullable=False)
