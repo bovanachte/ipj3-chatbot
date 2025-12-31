@@ -72,16 +72,33 @@ class IngestionService:
         final_chunks = self._refine_chunks_by_token_size(raw_chunks, max_tokens, min_tokens)
         return final_chunks
 
-    def ingest_rules_from_text(self, team_id: str, game_name: str, text: str):
+    def ingest_rules_from_text(self, team_id: str, game_name: str, text: str) -> int:
         chunks = self.semantic_chunk(text)
-        total = 0
-        for i, chunk in enumerate(chunks):
-            if not chunk.strip():
-                continue
-            vector = embed(chunk, self.rules_repo)
-            self.rules_repo.save_rule_chunk(team_id, game_name, i, chunk, vector)
-            total += 1
-        return total
+
+        try:
+            self.rules_repo.delete_rules_for_game(team_id, game_name)
+
+            total = 0
+            for i, chunk in enumerate(chunks):
+                if not chunk.strip():
+                    continue
+
+                vector = embed(chunk, self.rules_repo)
+                self.rules_repo.save_rule_chunk(
+                    team_id=team_id,
+                    game_name=game_name,
+                    index=i,
+                    text=chunk,
+                    embedding=vector,
+                )
+                total += 1
+
+            self.rules_repo.commit()
+            return total
+
+        except Exception:
+            self.rules_repo.rollback()
+            raise
 
     def _split_into_sentences(self, text: str) -> List[str]:
         doc = self.nlp(text)

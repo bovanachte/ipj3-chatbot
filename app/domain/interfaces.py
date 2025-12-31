@@ -63,6 +63,18 @@ class IRulesRepository(ICacheRepository):
     def get_games_for_team(self, team_id: str) -> list[str]:
         pass
 
+    @abstractmethod
+    def delete_rules_for_game(self, team_id, game_name):
+        pass
+
+    @abstractmethod
+    def commit(self) -> None:
+        pass
+
+    @abstractmethod
+    def rollback(self) -> None:
+        pass
+
 
 class INavRepository(ICacheRepository):
     @abstractmethod

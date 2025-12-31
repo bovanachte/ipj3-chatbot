@@ -87,7 +87,7 @@ class ChatService:
             team_id: str,
             game_name: str | None = None,
             page_url: str | None = None,
-            history: List[ChatMessage] = []
+            history: List[ChatMessage] | None = None
     ) -> str:
         if not game_name:
             games = self.rules_repo.get_games_for_team(team_id)
@@ -119,17 +119,31 @@ class ChatService:
         )
 
         prompt = f"""
-        You are a board game rules assistant.
-        Page URL: {page_url}
-        User question: {question}
+        You are a friendly and concise board game rules assistant.
 
-        Chat history:
+        Your task:
+        - Answer the user's question in a natural, conversational way.
+        - Use the provided rules as your **source of truth**.
+        - Do NOT invent rules or mechanics that are not in the rules below.
+        - If the rules do not contain enough information, say so clearly.
+
+        Style guidelines:
+        - Keep answers short and clear (chat-friendly).
+        - Use simple sentences.
+        - You may rephrase or summarize rules to sound natural.
+        - Do not mention "the rules say" or "according to the rules".
+
+        Context:
+        - Page URL: {page_url or "unknown"}
+
+        Chat history (for context only):
         {history}
+
+        User question:
+        {question}
 
         Relevant rules:
         {context}
-
-        Answer ONLY using the provided rules.
         """
 
         answer = generate_llm_answer(prompt)
