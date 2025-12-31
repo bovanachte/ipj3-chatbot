@@ -1,4 +1,4 @@
-from sqlalchemy import select, distinct
+from sqlalchemy import select, distinct, delete
 from sqlalchemy.orm import Session
 
 from app.infrastructure.postgres.models import GameRuleModel, EmbeddingCacheModel, ResponseCacheModel, NavModel
@@ -132,12 +132,28 @@ class RulesRepository(BaseRepository, IRulesRepository):
         self.db.add(obj)
         self.db.commit()
 
+    def delete_rules_for_game(self, team_id: str, game_name: str):
+        stmt = (
+            delete(GameRuleModel)
+            .where(
+                GameRuleModel.team_id == team_id,
+                GameRuleModel.game_name == game_name,
+            )
+        )
+        self.db.execute(stmt)
+
     def get_games_for_team(self, team_id: str) -> list[str]:
         stmt = (
             select(distinct(GameRuleModel.game_name))
             .where(GameRuleModel.team_id == team_id)
         )
         return self.db.execute(stmt).scalars().all()
+
+    def commit(self) -> None:
+        self.db.commit()
+
+    def rollback(self) -> None:
+        self.db.rollback()
 
 class NavRepository(BaseRepository, INavRepository):
 
