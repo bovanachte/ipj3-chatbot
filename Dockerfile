@@ -11,6 +11,7 @@ COPY config/requirements.txt /code/config/requirements.txt
 RUN pip install --no-cache-dir -r /code/config/requirements.txt
 
 COPY app /code/app
+COPY config /code/config
 
 VOLUME /code/logs
 
