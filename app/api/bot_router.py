@@ -18,12 +18,15 @@ async def chat(
     chat_service: ChatService = Depends(get_chat_service)
 ):
     try:
+        page_url_str = str(request.context.page_url) if request.context.page_url else None
+
         answer = chat_service.ask(
             question=request.question,
             team_id=request.context.team_id,
             game_name=request.context.game_name,
-            page_url=request.context.page_url,
-            history=request.history
+            page_url=page_url_str,
+            history=request.history,
+            player_id=request.context.player_id
         )
         return ChatResponse(answer=answer)
     except Exception as e:
@@ -63,7 +66,7 @@ async def ingest_sitemap(request: SitemapUrlRequest,
     ingest_service: IngestionService = Depends(get_ingestion_service)
                          ):
     try:
-        ingest_service.ingest_sitemap_data(request.sitemap_url, request.team_id)
+        ingest_service.ingest_sitemap_data(str(request.sitemap_url), request.team_id)
 
     except Exception as e:
         print(f"ERROR: {str(e)}")

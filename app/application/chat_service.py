@@ -1,7 +1,7 @@
 
 import logging
 import os
-from typing import List
+from typing import List, Optional
 
 from app.api.model.chat_models import ChatMessage
 from app.application.recommendation_service import RecommendationService
@@ -29,7 +29,7 @@ class ChatService:
         self.intent_detector = intent_detector
         self.recommender = recommender
         self.nav_repo = nav_repo
-        self.logger = logging.getLogger(__name__)
+        self.logger = logging.getLogger(__name__)   #ToDo Deze logger moet in main geconfigureerd worden
 
         if not self.logger.hasHandlers():
             logging.basicConfig(
@@ -43,9 +43,12 @@ class ChatService:
             team_id: str,
             game_name: str | None = None,
             page_url: str | None = None,
-            history: List[ChatMessage] = [],
+            history: Optional[List[ChatMessage]] = None,
             player_id: str | None = None,
     ) -> str:
+
+        if history is None:
+            history = []
 
         intent, confidence = self.intent_detector.detect(question)
 
