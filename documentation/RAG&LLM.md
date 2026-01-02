@@ -76,22 +76,113 @@ Dit voorkomt:
 
 ### 4.1 Ingestie (Rules & Sitemap)
 
-#### Rules ingestie
-1. Upload `.txt` of `.pdf`
-2. Tekst wordt:
-   - Genormaliseerd
-   - Semantisch gechunked
-3. Elke chunk wordt:
-   - Ge-embed
-   - Opgeslagen met metadata (`team_id`, `game_name`)
-
-#### Sitemap ingestie
-1. Sitemap XML wordt opgehaald
-2. URLs worden omgezet naar `NavigationItem`
-3. Elke pagina wordt geformatteerd naar RAG-tekst
-4. Embeddings worden opgeslagen per team
+De ingestie-fase is verantwoordelijk voor het voorbereiden van data voor Retrieval-Augmented Generation (RAG). Tijdens deze fase worden documenten en website-informatie omgezet naar embeddings en opgeslagen in de vector store.
 
 ---
+### Rules ingestie
+
+Rules ingestie wordt gebruikt om spelregels beschikbaar te maken voor semantische retrieval tijdens chat-interacties.
+
+#### API Endpoint
+
+POST /api/ingest/rules
+
+#### Request (multipart/form-data)
+
+| Parameter | Type | Verplicht | Beschrijving |
+|----------|------|-----------|--------------|
+| team_id | string | ja | Identificeert het team |
+| game_name | string | ja | Naam van het spel |
+| file | file (.txt / .pdf) | ja | Spelregelbestand |
+
+Ondersteunde bestandstypes:
+- .txt  
+- .pdf  
+
+Andere bestandstypes resulteren in een 400 Bad Request.
+
+---
+
+#### Ingestie Workflow (Rules)
+
+1. Bestand wordt geüpload via het endpoint `/ingest/rules`
+2. Bestand wordt gelezen:
+   - `.txt`: UTF-8 decode
+   - `.pdf`: tekstextractie per pagina
+3. Tekst wordt gevalideerd (mag niet leeg zijn)
+4. Tekstverwerking:
+   - Normalisatie
+   - Semantische chunking
+5. Voor elke chunk:
+   - Embedding generatie via het Ollama embedding model
+   - Opslag in de vector store met metadata:
+     - team_id
+     - game_name
+6. Het aantal opgeslagen chunks wordt geretourneerd
+
+---
+
+#### Voorbeeld Response
+
+```json
+{
+  "team_id": "123",
+  "game_name": "chess",
+  "chunks_stored": 42
+}
+```
+
+### Sitemap ingestie
+
+Sitemap ingestie maakt navigatie-informatie van een website beschikbaar voor RAG, zodat de chatbot gebruikers kan helpen bij het vinden van pagina’s en functionaliteiten.
+
+#### API Endpoint
+
+POST /api/ingest/sitemap
+
+#### Request (JSON body)
+```json
+{
+  "team_id": "123",
+  "sitemap_url": "https://example.com/sitemap.xml"
+}
+```
+
+| Parameter   | Type               | Verplicht | Beschrijving                   |
+|-------------|--------------------|-----------|--------------------------------|
+| team_id     | string             | ja | Team waarvoor de sitemap geldt |
+| sitemap_url | HttpUrl            | ja | URL naar de sitemap XML        |
+
+---
+
+#### Ingestie Workflow (Sitemap)
+
+1. Sitemap XML wordt opgehaald vanaf `sitemap_url`
+2. URLs worden geëxtraheerd uit de sitemap
+3. Elke URL wordt omgezet naar een NavigationItem
+4. Pagina-inhoud wordt:
+   - Geformatteerd naar RAG-geschikte tekst
+   - Verrijkt met metadata (team_id, url)
+5. Voor elke pagina:
+   - Embedding generatie
+   - Opslag in de vector store per team
+
+---
+
+###  Relatie met Chat Workflow
+De geïngeste data wordt gebruikt door het chat-endpoint:
+
+POST /api/chat
+
+- Rules ingestie ondersteunt spelregelvragen (RAG rules flow)
+- Sitemap ingestie ondersteunt navigatievragen (RAG navigation flow)
+
+Tijdens runtime doet de chatbot uitsluitend:
+
+- Embedding van de gebruikersvraag
+- Semantische retrieval van vooraf geïngeste content
+
+Geen parsing of ingestie vindt plaats tijdens chat-interacties, wat zorgt voor snelle en schaalbare responses.
 
 
 ### 4.2 Semantisch Chunking
