@@ -63,7 +63,7 @@ async def ingest_sitemap(request: SitemapUrlRequest,
     ingest_service: IngestionService = Depends(get_ingestion_service)
                          ):
     try:
-        ingest_service.ingest_sitemap_data(request.sitemap_url, request.team_id)
+        ingest_service.ingest_sitemap_data(str(request.sitemap_url), request.team_id)
 
     except Exception as e:
         print(f"ERROR: {str(e)}")
