@@ -26,5 +26,7 @@ class Settings:
     OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "mxbai-embed-large")
     OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "gemma3:1b")
 
+    NEEDED_CONFIDENCE = 0.5
+
 
 settings = Settings()

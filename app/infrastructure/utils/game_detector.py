@@ -1,6 +1,9 @@
 from rapidfuzz import fuzz
 
-class GameDetector:
+from app.domain.interfaces import IGameDetector
+
+
+class GameDetector(IGameDetector):
 
     def detect_game(self, question: str, games: list[str]) -> str:
         q = question.lower()

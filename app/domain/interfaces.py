@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
+from app.domain.models import IntentResult
+
 
 class IScraper(ABC):
 
@@ -8,7 +10,15 @@ class IScraper(ABC):
     def fetch_and_parse(self, url: str):
         pass
 
+class IIntentDetector(ABC):
+    @abstractmethod
+    def detect(self, question: str) -> IntentResult:
+        pass
 
+class IGameDetector(ABC):
+    @abstractmethod
+    def detect_game(self, question: str, games: list[str]) -> str:
+        pass
 
 class ICacheRepository(ABC):
     @abstractmethod
@@ -84,3 +94,4 @@ class INavRepository(ICacheRepository):
     @abstractmethod
     def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
         pass
+
