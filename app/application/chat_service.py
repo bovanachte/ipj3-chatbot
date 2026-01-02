@@ -1,4 +1,3 @@
-
 import logging
 import os
 from typing import List, Optional
@@ -10,7 +9,6 @@ from app.domain.models import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
 from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector
-
 from config.settings import settings
 
 
@@ -50,12 +48,12 @@ class ChatService:
         if history is None:
             history = []
 
-        intent, confidence = self.intent_detector.detect(question)
+        result = self.intent_detector.detect(question)
 
-        if intent == ChatIntent.NAVIGATION and confidence > 0.4:
+        if result.intent == ChatIntent.NAVIGATION and result.confidence > settings.NEEDED_CONFIDENCE:
             return self._handle_navigation(question, team_id)
 
-        elif intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
+        elif result.intent == ChatIntent.GAME_RECOMMENDATION and result.confidence > settings.NEEDED_CONFIDENCE and player_id:
             return self._handle_recommendation(player_id)
 
         return self._handle_rules(
