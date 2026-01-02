@@ -43,7 +43,6 @@ class ChatService:
             player_id: str | None = None,
     ) -> str:
 
-        result = self.intent_detector.detect(question)
         if history is None:
             history = []
 
