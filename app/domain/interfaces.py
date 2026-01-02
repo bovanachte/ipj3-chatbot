@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Optional
 
+from app.domain.models import IntentResult
+
 
 class IScraper(ABC):
 
@@ -51,7 +53,7 @@ class ICacheRepository(ABC):
 
 class IIntentDetector(ABC):
     @abstractmethod
-    def detect(self, question: str) -> tuple[ChatIntent, float]: #ToDo deze in een valueObject steken?
+    def detect(self, question: str) -> IntentResult: #ToDo deze in een valueObject steken?
         pass
 
 
