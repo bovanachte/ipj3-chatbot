@@ -8,3 +8,4 @@ class NavigationItem:
     requires_auth: bool
     is_template: bool
 
+

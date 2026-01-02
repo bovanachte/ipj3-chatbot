@@ -2,15 +2,15 @@
 import logging
 import os
 from typing import List, Optional
+from typing import List
 
 from app.api.model.chat_models import ChatMessage
 from app.application.recommendation_service import RecommendationService
-from app.domain.chat_intent import ChatIntent
+from app.domain.models import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository, INavRepository
+from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector
 
-from app.domain.domain_service.intent_detector import IntentDetector
 from config.settings import settings
 
 
@@ -20,7 +20,7 @@ class ChatService:
             self,
             rules_repo: IRulesRepository,
             detector: GameDetector,
-            intent_detector: IntentDetector,
+            intent_detector: IIntentDetector,
             recommender: RecommendationService,
             nav_repo: INavRepository
     ):
@@ -29,7 +29,7 @@ class ChatService:
         self.intent_detector = intent_detector
         self.recommender = recommender
         self.nav_repo = nav_repo
-        self.logger = logging.getLogger(__name__)   #ToDo Deze logger moet in main geconfigureerd worden
+        self.logger = logging.getLogger(__name__)
 
         if not self.logger.hasHandlers():
             logging.basicConfig(
