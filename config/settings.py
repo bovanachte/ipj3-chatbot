@@ -19,6 +19,8 @@ class Settings:
     # Microservices
     RECOMMENDATION_API_URL = os.getenv("RECOMMENDATION_API_URL", "http://localhost:8002")
 
+    ROOT_PATH = os.getenv("ROOT_PATH", "")
+
     # Ollama
     OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
     OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "mxbai-embed-large")
