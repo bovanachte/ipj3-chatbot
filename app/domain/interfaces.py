@@ -10,6 +10,15 @@ class IScraper(ABC):
     def fetch_and_parse(self, url: str):
         pass
 
+class IIntentDetector(ABC):
+    @abstractmethod
+    def detect(self, question: str) -> IntentResult:
+        pass
+
+class IGameDetector(ABC):
+    @abstractmethod
+    def detect_game(self, question: str, games: list[str]) -> str:
+        pass
 
 class ICacheRepository(ABC):
     @abstractmethod
@@ -47,12 +56,6 @@ class ICacheRepository(ABC):
             model: str,
             response: str,
     ) -> None:
-        pass
-
-
-class IIntentDetector(ABC):
-    @abstractmethod
-    def detect(self, question: str) -> IntentResult: #ToDo deze in een valueObject steken?
         pass
 
 

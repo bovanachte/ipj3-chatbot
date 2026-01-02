@@ -6,7 +6,7 @@ from app.infrastructure.utils.intent_detector import LlmIntentDetector
 from app.infrastructure.postgres.database import get_db
 from app.infrastructure.recommendation_provider import HttpRecommendationProvider
 from app.application.chat_service import ChatService
-from app.domain.domain_service.game_detector import GameDetector
+from app.infrastructure.utils.game_detector import GameDetector
 from app.application.ingestion_service import IngestionService
 from app.infrastructure.repositories import NavRepository, RulesRepository
 from app.infrastructure.utils.scraper import SitemapScraper

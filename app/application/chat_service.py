@@ -1,14 +1,12 @@
 import logging
-import os
-from typing import List, Optional
+from typing import Optional
 from typing import List
 
 from app.api.model.chat_models import ChatMessage
 from app.application.recommendation_service import RecommendationService
 from app.domain.models import ChatIntent
-from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector
+from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector, IGameDetector
 from config.settings import settings
 
 
@@ -17,7 +15,7 @@ class ChatService:
     def __init__(
             self,
             rules_repo: IRulesRepository,
-            detector: GameDetector,
+            detector: IGameDetector,
             intent_detector: IIntentDetector,
             recommender: RecommendationService,
             nav_repo: INavRepository
