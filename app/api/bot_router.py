@@ -26,7 +26,7 @@ async def chat(
             game_name=request.context.game_name,
             page_url=page_url_str,
             history=request.history,
-            player_id=request.context.player_id
+            player_id=request.player_id
         )
         return ChatResponse(answer=answer)
     except Exception as e:
