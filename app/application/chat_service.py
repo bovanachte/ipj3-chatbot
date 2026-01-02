@@ -1,16 +1,12 @@
-
 import logging
-import os
-from typing import List, Optional
+from typing import Optional
+from typing import List
 
 from app.api.model.chat_models import ChatMessage
 from app.application.recommendation_service import RecommendationService
-from app.domain.chat_intent import ChatIntent
-from app.domain.domain_service.game_detector import GameDetector
+from app.domain.models import ChatIntent
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository, INavRepository
-
-from app.domain.domain_service.intent_detector import IntentDetector
+from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector, IGameDetector
 from config.settings import settings
 
 
@@ -19,8 +15,8 @@ class ChatService:
     def __init__(
             self,
             rules_repo: IRulesRepository,
-            detector: GameDetector,
-            intent_detector: IntentDetector,
+            detector: IGameDetector,
+            intent_detector: IIntentDetector,
             recommender: RecommendationService,
             nav_repo: INavRepository
     ):
@@ -29,7 +25,7 @@ class ChatService:
         self.intent_detector = intent_detector
         self.recommender = recommender
         self.nav_repo = nav_repo
-        self.logger = logging.getLogger(__name__)   #ToDo Deze logger moet in main geconfigureerd worden
+        self.logger = logging.getLogger(__name__)
 
         if not self.logger.hasHandlers():
             logging.basicConfig(
@@ -50,12 +46,12 @@ class ChatService:
         if history is None:
             history = []
 
-        intent, confidence = self.intent_detector.detect(question)
+        result = self.intent_detector.detect(question)
 
-        if intent == ChatIntent.NAVIGATION and confidence > 0.4:
+        if result.intent == ChatIntent.NAVIGATION and result.confidence > settings.NEEDED_CONFIDENCE:
             return self._handle_navigation(question, team_id)
 
-        elif intent == ChatIntent.GAME_RECOMMENDATION and confidence > 0.7 and player_id:
+        elif result.intent == ChatIntent.GAME_RECOMMENDATION and result.confidence > settings.NEEDED_CONFIDENCE and player_id:
             return self._handle_recommendation(player_id)
 
         return self._handle_rules(
