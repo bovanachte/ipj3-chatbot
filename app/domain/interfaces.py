@@ -49,6 +49,12 @@ class ICacheRepository(ABC):
         pass
 
 
+class IIntentDetector(ABC):
+    @abstractmethod
+    def detect(self, question: str) -> tuple[ChatIntent, float]: #ToDo deze in een valueObject steken?
+        pass
+
+
 class IRulesRepository(ICacheRepository):
 
     @abstractmethod
@@ -84,3 +90,4 @@ class INavRepository(ICacheRepository):
     @abstractmethod
     def query_similar_nav(self, question: str, team_id: str, top_k: int = 3) -> str:
         pass
+

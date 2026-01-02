@@ -1,20 +1,30 @@
 import json
 import re
+
+from pydantic import BaseModel, Field, ValidationError
+
+from app.domain.interfaces import IIntentDetector
 from app.infrastructure.utils.llm import generate_llm_answer
 from app.domain.chat_intent import ChatIntent
 
-class IntentDetector:
+class IntentResponse(BaseModel):
+    intent: ChatIntent
+    confidence: float = Field(ge=0.0, le=1.0)
+
+
+class LlmIntentDetector(IIntentDetector):
 
     def _extract_json(self, text: str) -> str:
         if not text:
             return ""
 
+        # Verwijder de markdown code blocks
         text = re.sub(r"```(?:json)?", "", text, flags=re.IGNORECASE)
         text = text.replace("```", "")
-        print(text.strip())
+
         return text.strip()
 
-    def detect(self, question: str) -> tuple[ChatIntent, float]: #ToDo deze in een valueObject steken?
+    def detect(self, question: str) -> tuple[ChatIntent, float]:
         prompt = f"""
     Classify the intent and provide confidence (0.0–1.0).
 
@@ -38,12 +48,11 @@ class IntentDetector:
 
         try:
             clean = self._extract_json(result)
-            data = json.loads(clean)
 
-            intent = ChatIntent(data.get("intent", "unknown"))
-            confidence = float(data.get("confidence", 0.0))
-            return intent, confidence
+            # Hier gebruiken we Pydantic voor validatie!
+            validated_data = IntentResponse.model_validate_json(clean)
 
-        except Exception:
-            print("IntentDetector invalid output:", repr(result))
+            return validated_data.intent, validated_data.confidence
+
+        except (json.JSONDecodeError, ValidationError) as e:
             return ChatIntent.UNKNOWN, 0.0

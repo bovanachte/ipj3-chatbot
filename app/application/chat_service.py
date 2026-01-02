@@ -1,6 +1,5 @@
 
 import logging
-import os
 from typing import List
 
 from app.api.model.chat_models import ChatMessage
@@ -8,9 +7,8 @@ from app.application.recommendation_service import RecommendationService
 from app.domain.chat_intent import ChatIntent
 from app.domain.domain_service.game_detector import GameDetector
 from app.infrastructure.utils.llm import generate_llm_answer
-from app.domain.interfaces import IRulesRepository, INavRepository
+from app.domain.interfaces import IRulesRepository, INavRepository, IIntentDetector
 
-from app.domain.domain_service.intent_detector import IntentDetector
 from config.settings import settings
 
 
@@ -20,7 +18,7 @@ class ChatService:
             self,
             rules_repo: IRulesRepository,
             detector: GameDetector,
-            intent_detector: IntentDetector,
+            intent_detector: IIntentDetector,
             recommender: RecommendationService,
             nav_repo: INavRepository
     ):
