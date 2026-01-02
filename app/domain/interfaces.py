@@ -11,7 +11,6 @@ class IScraper(ABC):
         pass
 
 
-
 class ICacheRepository(ABC):
     @abstractmethod
     def get_cached_embedding(self, query_hash: str):
