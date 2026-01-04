@@ -14,7 +14,7 @@ def test_save_nav_chunk_calls_commit(nav_repo):
     assert nav_repo.db.commit.called
 
 def test_query_similar_nav_returns_text(nav_repo):
-    with patch("app.infrastructure.utils.embeddings.embed") as mock_embed:
+    with patch("app.infrastructure.repositories.embed") as mock_embed:
         mock_embed.return_value = [0.1] * 384
 
         mock_result = MagicMock()
