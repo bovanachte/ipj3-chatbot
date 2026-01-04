@@ -1,6 +1,7 @@
 # tests/repositories/test_nav_repository.py
 import pytest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
+
 
 def test_save_nav_chunk_calls_commit(nav_repo):
     nav_repo.save_nav_chunk(
@@ -13,9 +14,13 @@ def test_save_nav_chunk_calls_commit(nav_repo):
     assert nav_repo.db.commit.called
 
 def test_query_similar_nav_returns_text(nav_repo):
-    mock_result = MagicMock()
-    mock_result.scalars.return_value.all.return_value = ["Homepage content"]
-    nav_repo.db.execute = MagicMock(return_value=mock_result)
+    with patch("app.infrastructure.utils.embeddings.embed") as mock_embed:
+        mock_embed.return_value = [0.1] * 384
 
-    result = nav_repo.query_similar_nav("Homepage", "team-1")
-    assert "Homepage content" in result
+        mock_result = MagicMock()
+        mock_result.scalars.return_value.all.return_value = ["Homepage content"]
+        nav_repo.db.execute = MagicMock(return_value=mock_result)
+
+        result = nav_repo.query_similar_nav("Homepage", "team-1")
+        assert "Homepage content" in result
+

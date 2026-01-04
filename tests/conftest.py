@@ -1,5 +1,5 @@
 import pytest
-from unittest.mock import MagicMock, create_autospec
+from unittest.mock import MagicMock, create_autospec, patch
 
 from sqlalchemy.orm import Session
 
@@ -140,3 +140,17 @@ def chat_service(
         recommender=mock_recommender,
         nav_repo=fake_nav_repo,
     )
+
+@pytest.fixture(autouse=True)
+def mock_llm():
+    with patch("app.application.chat_service.generate_llm_answer") as mock:
+        def fake_llm(prompt):
+            if "castling" in prompt.lower():
+                return "Castling is a special move in chess."
+            if "home page" in prompt.lower():
+                return "You can find the home page at /home."
+            if "recommendation" in prompt.lower():
+                return "You should play Chess."
+            return "Mocked LLM answer"
+        mock.side_effect = fake_llm
+        yield mock
