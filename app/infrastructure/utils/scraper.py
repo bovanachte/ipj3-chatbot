@@ -46,7 +46,7 @@ class SitemapScraper(IScraper):
 
 
     def _fetch(self, url: str) -> bytes:
-        response = requests.get(url)
+        response = requests.get(url, timeout=(3, 10))
         response.raise_for_status()
         content = response.content
         return content
