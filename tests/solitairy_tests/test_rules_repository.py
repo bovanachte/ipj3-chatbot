@@ -1,4 +1,3 @@
-# tests/repositories/test_rules_repository.py
 import pytest
 from unittest.mock import MagicMock
 
