@@ -14,4 +14,4 @@ class HttpRecommendationProvider(IRecommendationProvider):
         resp.raise_for_status()
 
         data = resp.json()
-        return data.get("recommendations", [])
+        return data.get("content_based_recommendations", [])
