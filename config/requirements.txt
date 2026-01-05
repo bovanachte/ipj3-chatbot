@@ -17,7 +17,7 @@ httpx==0.28.1
 python-multipart==0.0.21
 PyPDF2==3.0.1
 
-pgvector==3.3.0
+pgvector==0.4.2
 sqlalchemy==2.0.45
 
 load-dotenv==0.1.0
